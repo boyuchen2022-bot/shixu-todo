@@ -46,3 +46,14 @@ python -m uvicorn todo.main:app --host 127.0.0.1 --port 8126
 ```bash
 sqlite3 -readonly -header -column data/todo.sqlite3 "SELECT id,title,completed,due_date FROM todos ORDER BY id DESC LIMIT 10;"
 ```
+
+## 阶段 3 · 1119 AI Chat
+
+- 云端使用 OpenAI 兼容的 Chat Completions API，复制 .env.example 为 .env 后填写 CLOUD_BASE_URL、CLOUD_MODEL 与 CLOUD_API_KEY，再重启服务。
+- 本地可运行 `ollama pull qwen2.5:1.5b` 后启动 Ollama。默认连接 http://127.0.0.1:11434 。
+- 自动模式优先使用已配置的云端，其次是本机 Ollama。两者都不可用时可使用标明的中文规则。显式选择模型时，连接或解析失败会显示错误。云端会收到本次指令与所附文件，避免上传隐私资料。
+- 示例依次为「新增 明天提交周报」「查询未完成的任务」「完成 #1」「删除 #1」。请用页面显示的真实编号替换 #1。
+
+模型只提议结构化操作。后端负责字段检查、限定数据所属用户、调用与网页相同的任务函数。删除需要 5 分钟内二次确认，确认前若内容发生改变则拒绝执行。当前阶段仅供本机运行。
+
+[聊天实测](docs/evidence/03-chat.png) · [删除确认](docs/evidence/03-confirm.png) · [模型与数据库对照](docs/evidence/03-model-db.json) · [Ollama 原始调用](docs/evidence/03-ollama.json)

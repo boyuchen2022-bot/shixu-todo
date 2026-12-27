@@ -28,6 +28,12 @@ CREATE TABLE IF NOT EXISTS todos (
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS confirmations (
+    digest TEXT PRIMARY KEY,
+    owner_id INTEGER NOT NULL REFERENCES users(id),
+    plan TEXT NOT NULL,
+    expires REAL NOT NULL
+);
 CREATE INDEX IF NOT EXISTS by_owner ON todos(owner_id, id DESC);
 """
 

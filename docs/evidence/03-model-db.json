@@ -1,0 +1,148 @@
+[
+  {
+    "message": "新增 明天提交周报",
+    "seconds": 5.16,
+    "status": 200,
+    "response": {
+      "action": "create",
+      "provider": "ollama",
+      "model": "qwen2.5:1.5b",
+      "reply": "已添加 1 条待办。",
+      "todos": [
+        {
+          "id": 1,
+          "title": "提交周报",
+          "description": "",
+          "priority": "medium",
+          "category": "个人",
+          "due_date": "2026-12-28",
+          "completed": false,
+          "created_at": "2026-12-27T05:54:56.875726+00:00",
+          "updated_at": "2026-12-27T05:54:56.875726+00:00"
+        }
+      ],
+      "needs_confirmation": false
+    },
+    "db_rows": [
+      [
+        1,
+        "提交周报",
+        0,
+        "2026-12-28"
+      ]
+    ]
+  },
+  {
+    "message": "查询未完成的任务",
+    "seconds": 1.35,
+    "status": 200,
+    "response": {
+      "action": "query",
+      "provider": "ollama",
+      "model": "qwen2.5:1.5b",
+      "reply": "找到 1 条待办。",
+      "todos": [
+        {
+          "id": 1,
+          "title": "提交周报",
+          "description": "",
+          "priority": "medium",
+          "category": "个人",
+          "due_date": "2026-12-28",
+          "completed": false,
+          "created_at": "2026-12-27T05:54:56.875726+00:00",
+          "updated_at": "2026-12-27T05:54:56.875726+00:00"
+        }
+      ],
+      "needs_confirmation": false
+    },
+    "db_rows": [
+      [
+        1,
+        "提交周报",
+        0,
+        "2026-12-28"
+      ]
+    ]
+  },
+  {
+    "message": "完成 #1",
+    "seconds": 2.26,
+    "status": 200,
+    "response": {
+      "action": "update",
+      "provider": "ollama",
+      "model": "qwen2.5:1.5b",
+      "reply": "已更新待办。",
+      "todos": [
+        {
+          "id": 1,
+          "title": "提交周报",
+          "description": "",
+          "priority": "medium",
+          "category": "个人",
+          "due_date": "2026-12-28",
+          "completed": true,
+          "created_at": "2026-12-27T05:54:56.875726+00:00",
+          "updated_at": "2026-12-27T05:55:00.547284+00:00"
+        }
+      ],
+      "needs_confirmation": false
+    },
+    "db_rows": [
+      [
+        1,
+        "提交周报",
+        1,
+        "2026-12-28"
+      ]
+    ]
+  },
+  {
+    "message": "删除 #1",
+    "seconds": 1.05,
+    "status": 200,
+    "response": {
+      "action": "delete",
+      "provider": "ollama",
+      "model": "qwen2.5:1.5b",
+      "reply": "确定删除以下待办吗？此操作无法撤销。",
+      "todos": [
+        {
+          "id": 1,
+          "title": "提交周报",
+          "description": "",
+          "priority": "medium",
+          "category": "个人",
+          "due_date": "2026-12-28",
+          "completed": true,
+          "created_at": "2026-12-27T05:54:56.875726+00:00",
+          "updated_at": "2026-12-27T05:55:00.547284+00:00"
+        }
+      ],
+      "needs_confirmation": true
+    },
+    "db_rows": [
+      [
+        1,
+        "提交周报",
+        1,
+        "2026-12-28"
+      ]
+    ]
+  },
+  {
+    "message": "确认",
+    "seconds": 0.07,
+    "status": 200,
+    "response": {
+      "action": "delete",
+      "provider": "ollama",
+      "model": "qwen2.5:1.5b",
+      "reply": "已删除待办 #1。",
+      "todos": [],
+      "needs_confirmation": false
+    },
+    "db_rows": []
+  }
+]
