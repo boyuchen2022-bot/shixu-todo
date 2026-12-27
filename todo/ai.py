@@ -47,7 +47,10 @@ def _providers():
             "available": bool(os.getenv("CLOUD_API_KEY", "").strip()),
             "model": os.getenv("CLOUD_MODEL", "gpt-4o-mini"),
         },
-        "ollama": {"available": False, "model": os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")},
+        "ollama": {
+            "available": False,
+            "model": os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b"),
+        },
         "rules": {"available": True, "model": "中文规则"},
     }
 
@@ -60,23 +63,32 @@ async def status():
             response = await client.get(_base("ollama") + "/api/tags")
             response.raise_for_status()
             names = {entry["name"] for entry in response.json()["models"]}
-            local["available"] = local["model"] in names or local["model"] + ":latest" in names
+            local["available"] = (
+                local["model"] in names or local["model"] + ":latest" in names
+            )
     except (httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, TypeError):
         pass
     return {"default": "auto", "providers": providers}
 
 
-def _clarify(message="请指定任务和操作，例如“新增 明天提交周报”“完成 #3”或“查询未完成任务”。"):
+def _clarify(
+    message="请指定任务和操作，例如“新增 明天提交周报”“完成 #3”或“查询未完成任务”。",
+):
     return {"action": "clarify", "reply": message}
 
 
-_PREFIX = re.compile(r"^(?:麻烦|请|帮我|给我|能否|一下|再|你|把|将|帮忙|可以|想要|我要|我想|我需要|\s)+")
+_PREFIX = re.compile(
+    r"^(?:麻烦|请|帮我|给我|能否|一下|再|你|把|将|帮忙|可以|想要|我要|我想|我需要|\s)+"
+)
 _NOUN = r"(?:(?:一|1)?(?:个|条|项|下|份))?(?:(?:新的?)?(?:待办事项|待办任务|待办|事项|任务|提醒))?"
 _CREATE = re.compile(
-    r"^(?:新建|新增|添加|增加|创建|记下|记得|提醒我|安排|加上|加|记录|记一条|add\b)" + _NOUN, re.IGNORECASE
+    r"^(?:新建|新增|添加|增加|创建|记下|记得|提醒我|安排|加上|加|记录|记一条|add\b)"
+    + _NOUN,
+    re.IGNORECASE,
 )
 _QUERY = re.compile(
-    r"^(?:查找|查询|搜索|查看|显示|看看|看一下|列出|列举|找出|有哪些|还有哪些|list\b)", re.IGNORECASE
+    r"^(?:查找|查询|搜索|查看|显示|看看|看一下|列出|列举|找出|有哪些|还有哪些|list\b)",
+    re.IGNORECASE,
 )
 _DELETE = re.compile(r"^(?:删除掉|删除|删掉|移除|删去|删|delete\b)", re.IGNORECASE)
 _RENAME = re.compile(
@@ -84,7 +96,9 @@ _RENAME = re.compile(
 )
 _FINISH = re.compile(r"取消完成|未完成|重新打开|重开|已完成|完成|做完|搞定|办完|打勾")
 _DATE = re.compile(r"今天|今日|明天|明日|后天|\d{4}-\d{2}-\d{2}")
-_ID = re.compile(r"(?:#|＃|编号(?:为)?|ID\s*[:：=]?|第|任务|待办)\s*(\d{1,12})(?!\d)", re.IGNORECASE)
+_ID = re.compile(
+    r"(?:#|＃|编号(?:为)?|ID\s*[:：=]?|第|任务|待办)\s*(\d{1,12})(?!\d)", re.IGNORECASE
+)
 _TRIM = " \n\t，,。.：:！!？?「」『』“”\"'《》"
 
 
@@ -95,7 +109,9 @@ def _instruction(message):
 def _intent(message, attached):
     """Set a ceiling on the model's authority using only the user's message."""
     text = _instruction(message)
-    if not text or re.search(r"不要|不用|别删|不必|别改|禁止|如何|怎么|能不能|假如|假设|如果|是否", text):
+    if not text or re.search(
+        r"不要|不用|别删|不必|别改|禁止|如何|怎么|能不能|假如|假设|如果|是否", text
+    ):
         return "clarify"
     if attached:
         if re.search(r"分析|总结|统计|概括|汇总", text):
@@ -116,14 +132,20 @@ def _intent(message, attached):
         text,
     ):
         return "query"
-    if _RENAME.search(text) or _FINISH.search(text) or re.match(r"修改|更改|编辑|更新|重命名", text):
+    if (
+        _RENAME.search(text)
+        or _FINISH.search(text)
+        or re.match(r"修改|更改|编辑|更新|重命名", text)
+    ):
         return "update"
     return "unknown"
 
 
 def _due(token):
     if token in ("今天", "今日", "明天", "明日", "后天"):
-        return (_today() + timedelta(days={"明天": 1, "明日": 1, "后天": 2}.get(token, 0))).isoformat()
+        return (
+            _today() + timedelta(days={"明天": 1, "明日": 1, "后天": 2}.get(token, 0))
+        ).isoformat()
     return token
 
 
@@ -132,9 +154,13 @@ def _new_task(text):
     item = {}
     if match := _DATE.search(title):
         item["due_date"] = _due(match.group())
-        title = re.sub(r"(?:截止到?|到期日?|于)?\s*" + match.group(), "", title, count=1)
+        title = re.sub(
+            r"(?:截止到?|到期日?|于)?\s*" + match.group(), "", title, count=1
+        )
     if match := re.search(r"高优先级|低优先级|中优先级|紧急", title):
-        item["priority"] = {"低优先级": "low", "中优先级": "medium"}.get(match.group(), "high")
+        item["priority"] = {"低优先级": "low", "中优先级": "medium"}.get(
+            match.group(), "high"
+        )
         title = title.replace(match.group(), "", 1)
     item["title"] = re.sub(r"^(?:任务|待办)[：:]\s*", "", title.strip(_TRIM))
     return item
@@ -142,7 +168,9 @@ def _new_task(text):
 
 def _target(text):
     text = re.sub(
-        r"^(?:修改|更改|编辑|更新|重命名|把|将|一下|我的|名为|标题为|编号为|待办事项|待办|任务|\s)+", "", text
+        r"^(?:修改|更改|编辑|更新|重命名|把|将|一下|我的|名为|标题为|编号为|待办事项|待办|任务|\s)+",
+        "",
+        text,
     )
     text = re.sub(
         r"(?:的?任务|的?待办|的?标题|的?状态|的?截止时间|的?截止日期|的?优先级|给我|了)$",
@@ -150,7 +178,11 @@ def _target(text):
         text.strip(_TRIM),
     )
     text = text.strip(_TRIM)
-    found = re.fullmatch(r"(?:#|＃|编号|ID\s*[:：=]?|第)?\s*(\d{1,12})(?:号|条|个|项)?", text, re.IGNORECASE)
+    found = re.fullmatch(
+        r"(?:#|＃|编号|ID\s*[:：=]?|第)?\s*(\d{1,12})(?:号|条|个|项)?",
+        text,
+        re.IGNORECASE,
+    )
     return {"target_id": int(found[1])} if found else {"keyword": text}
 
 
@@ -160,9 +192,13 @@ def _rules(intent, message, attachment, rows):
         if rows is None:
             rows = []
             for line in attachment.splitlines():
-                if not line.strip() or re.match(r"^\s*(?:#|待办清单[：:]?$|任务列表[：:]?$)", line):
+                if not line.strip() or re.match(
+                    r"^\s*(?:#|待办清单[：:]?$|任务列表[：:]?$)", line
+                ):
                     continue
-                title = re.sub(r"^\s*(?:[-*•]|\d+[、.．)])?\s*(?:\[[ xX]\])?\s*", "", line)
+                title = re.sub(
+                    r"^\s*(?:[-*•]|\d+[、.．)])?\s*(?:\[[ xX]\])?\s*", "", line
+                )
                 if title.strip():
                     item = _new_task(title)
                     item["completed"] = bool(re.search(r"^\s*[-*]?\s*\[[xX]\]", line))
@@ -177,7 +213,11 @@ def _rules(intent, message, attachment, rows):
         return {"action": "import", "items": rows}
     if intent == "create":
         item = _new_task(_CREATE.sub("", text, count=1))
-        return {"action": "create", "items": [item]} if item["title"] else _clarify("请补充新任务的标题。")
+        return (
+            {"action": "create", "items": [item]}
+            if item["title"]
+            else _clarify("请补充新任务的标题。")
+        )
     if intent == "query":
         query = {"action": "query"}
         if re.search("未完成|未做|没做|还没完成|待完成", text):
@@ -199,18 +239,25 @@ def _rules(intent, message, attachment, rows):
         if match := _RENAME.search(text):
             name, value = text[: match.start()], text[match.end() :].strip(_TRIM)
             if _FINISH.fullmatch(value):
-                changes = {"completed": value not in {"未完成", "取消完成", "重开", "重新打开"}}
+                changes = {
+                    "completed": value not in {"未完成", "取消完成", "重开", "重新打开"}
+                }
             elif _DATE.fullmatch(value):
                 changes = {"due_date": _due(value)}
             elif re.fullmatch("[高中低](?:优先级)?", value):
-                changes = {"priority": {"高": "high", "中": "medium", "低": "low"}[value[0]]}
+                changes = {
+                    "priority": {"高": "high", "中": "medium", "低": "low"}[value[0]]
+                }
             elif value:
                 changes = {"title": value}
             else:
                 return _clarify()
         elif match := _FINISH.search(text):
             name = _FINISH.sub("", text, count=1)
-            changes = {"completed": match.group() not in {"未完成", "取消完成", "重开", "重新打开"}}
+            changes = {
+                "completed": match.group()
+                not in {"未完成", "取消完成", "重开", "重新打开"}
+            }
         else:
             return _clarify()
         return {"action": "update", **_target(name), "changes": changes}
@@ -223,7 +270,9 @@ def _change_field(message):
     value = parts[-1].strip(_TRIM)
     if re.search("标题|改名|重命名", message):
         return "title"
-    if (len(parts) > 1 and _FINISH.fullmatch(value)) or (len(parts) == 1 and _FINISH.search(value)):
+    if (len(parts) > 1 and _FINISH.fullmatch(value)) or (
+        len(parts) == 1 and _FINISH.search(value)
+    ):
         return "completed"
     if re.search("截止|到期|推迟|延期|延到", message) or _DATE.fullmatch(value):
         return "due_date"
@@ -248,7 +297,8 @@ def _schema(intent, message, structured):
         if intent == "create" and re.search("优先|紧急|重要", message):
             fields["priority"] = {"type": "string", "enum": ["medium", "high", "low"]}
         if intent == "create" and (
-            _DATE.search(message) or re.search(r"周[一二三四五六日天]|星期|\d月|截止", message)
+            _DATE.search(message)
+            or re.search(r"周[一二三四五六日天]|星期|\d月|截止", message)
         ):
             fields["due_date"] = string
         if intent == "create" and re.search("分类|类别|分组", message):
@@ -268,7 +318,9 @@ def _schema(intent, message, structured):
     elif intent in ("update", "delete"):
         key = (
             "target_id"
-            if _ID.search(message) or re.search(r"\d+", message) and not _DATE.search(message)
+            if _ID.search(message)
+            or re.search(r"\d+", message)
+            and not _DATE.search(message)
             else "keyword"
         )
         properties[key] = {"type": "integer"} if key == "target_id" else string
@@ -296,7 +348,12 @@ def _schema(intent, message, structured):
     elif intent == "analyze":
         properties["reply"] = string
         required.append("reply")
-    return {"type": "object", "properties": properties, "required": required, "additionalProperties": False}
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": required,
+        "additionalProperties": False,
+    }
 
 
 async def _infer(provider, model, intent, message, attachment, structured):
@@ -339,7 +396,11 @@ async def _infer(provider, model, intent, message, attachment, structured):
         key = os.getenv("CLOUD_API_KEY", "").strip()
         if not key:
             raise AIError("云端模型尚未配置 CLOUD_API_KEY。")
-        if base.scheme != "https" and base.host not in {"localhost", "127.0.0.1", "::1"}:
+        if base.scheme != "https" and base.host not in {
+            "localhost",
+            "127.0.0.1",
+            "::1",
+        }:
             raise AIError("云端模型地址需使用 HTTPS。")
         headers["Authorization"] = "Bearer " + key
         payload.update(response_format={"type": "json_object"}, temperature=0)
@@ -357,14 +418,18 @@ async def _infer(provider, model, intent, message, attachment, structured):
     url = _base(provider) + ("/chat/completions" if cloud else "/api/chat")
     try:
         use_env = cloud and base.host not in {"localhost", "127.0.0.1", "::1"}
-        async with httpx.AsyncClient(timeout=httpx.Timeout(90, connect=5), trust_env=use_env) as client:
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(90, connect=5), trust_env=use_env
+        ) as client:
             response = await client.post(url, headers=headers, json=payload)
             response.raise_for_status()
             body = response.json()
             result = body["choices"][0]["message"] if cloud else body["message"]
             return json.loads(result["content"])
     except httpx.HTTPStatusError as exc:
-        raise AIError(f"模型接口返回 HTTP {exc.response.status_code}，请检查配置和模型名称。") from None
+        raise AIError(
+            f"模型接口返回 HTTP {exc.response.status_code}，请检查配置和模型名称。"
+        ) from None
     except (httpx.HTTPError, httpx.InvalidURL):
         raise AIError("模型服务连接失败或超时，请检查服务状态。") from None
     except (ValueError, TypeError, KeyError, IndexError, RecursionError):
@@ -391,13 +456,17 @@ def _validate(raw, intent, message, rows):
     result = {"action": action}
     if action in {"create", "import"}:
         items = rows if action == "import" and rows is not None else raw.get("items")
-        if not isinstance(items, list) or not (1 <= len(items) <= (1 if action == "create" else 50)):
+        if not isinstance(items, list) or not (
+            1 <= len(items) <= (1 if action == "create" else 50)
+        ):
             raise AIError("新增需指定一条任务，附件导入需包含 1 至 50 条任务。")
         if action == "import" and rows is None:
             items = [{**item, **_new_task(item["title"])} for item in map(_task, items)]
         result["items"] = [_task(item) for item in items]
         if action == "create" and (match := _DATE.search(message)):
-            result["items"][0]["due_date"] = _task({"due_date": _due(match.group())}, True)["due_date"]
+            result["items"][0]["due_date"] = _task(
+                {"due_date": _due(match.group())}, True
+            )["due_date"]
     elif action == "analyze":
         if not isinstance(raw.get("reply"), str) or not raw["reply"].strip():
             raise AIError("模型未返回分析结果。")
@@ -453,7 +522,11 @@ async def plan(message: str, provider: str, attachment: str = "") -> dict:
         if providers["cloud"]["available"]:
             provider = "cloud"
         else:
-            provider = "ollama" if (await status())["providers"]["ollama"]["available"] else "rules"
+            provider = (
+                "ollama"
+                if (await status())["providers"]["ollama"]["available"]
+                else "rules"
+            )
     if provider not in providers:
         raise AIError("请选择有效的模型服务。")
     model = providers[provider]["model"]
@@ -462,19 +535,27 @@ async def plan(message: str, provider: str, attachment: str = "") -> dict:
     if attachment.lstrip().startswith("["):
         try:
             parsed = json.loads(attachment)
-            if isinstance(parsed, list) and all(isinstance(row, dict) for row in parsed):
+            if isinstance(parsed, list) and all(
+                isinstance(row, dict) for row in parsed
+            ):
                 rows = parsed
         except (ValueError, RecursionError):
             pass  # Markdown checkboxes can also start with '['.
     if intent == "clarify" or (provider == "rules" and intent == "unknown"):
-        result = _clarify("请说明要分析附件还是提取并导入任务。") if attachment else _clarify()
+        result = (
+            _clarify("请说明要分析附件还是提取并导入任务。")
+            if attachment
+            else _clarify()
+        )
         if provider != "rules":
             result["reply"] = "指令不明确，未调用模型。" + result["reply"]
         return {**result, "provider": "rules", "model": providers["rules"]["model"]}
     if provider == "rules":
         raw = _rules(intent, message, attachment, rows)
     else:
-        raw = await _infer(provider, model, intent, message, attachment, rows is not None)
+        raw = await _infer(
+            provider, model, intent, message, attachment, rows is not None
+        )
     try:
         result = _validate(raw, intent, message, rows)
     except ValidationError:

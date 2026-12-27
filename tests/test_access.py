@@ -4,8 +4,8 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
+from todo import access, db
 from todo.main import app
-from todo import db, access
 
 
 @pytest.fixture
@@ -30,7 +30,7 @@ def sessions(tmp_path, monkeypatch):
 
 
 def test_bearer_expiry_and_logout(sessions):
-    c, admin, alice, bob = sessions
+    c, _admin, alice, bob = sessions
     assert c.get("/api/todos").status_code == 401
     assert (
         c.get("/api/todos", headers={"Authorization": "Bearer expired"}).status_code

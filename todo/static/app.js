@@ -425,4 +425,3 @@ document.addEventListener('DOMContentLoaded', () => {
   if (ui.auth) ui.auth.init();
   else enterWorkspace();
 });
-

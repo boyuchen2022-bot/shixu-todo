@@ -1,0 +1,23 @@
+# Only application code and test fixtures are eligible for the build context.
+**
+!requirements.txt
+!requirements-dev.txt
+!todo/
+!todo/**
+!tests/
+!tests/**
+!deploy/
+!deploy/Dockerfile
+**/.env*
+**/.git
+**/data
+**/__pycache__
+**/.pytest_cache
+**/*.pyc
+**/*.log
+**/*.key
+**/*.pem
+**/*.db*
+**/*.sqlite*
+**/.secrets
+**/accounts.txt

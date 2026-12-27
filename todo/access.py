@@ -5,10 +5,10 @@ import json
 import secrets
 import sqlite3
 import time
-from typing import Literal
+from typing import Annotated, Literal
 
 from argon2 import PasswordHasher
-from argon2.exceptions import VerificationError, InvalidHashError
+from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
@@ -46,12 +46,12 @@ def roles(db):
 
 
 def public(user, mapping):
-    return dict(
-        id=user["id"],
-        username=user["username"],
-        role=user["role"],
-        permissions=mapping[user["role"]],
-    )
+    return {
+        "id": user["id"],
+        "username": user["username"],
+        "role": user["role"],
+        "permissions": mapping[user["role"]],
+    }
 
 
 def digest(token):
@@ -81,7 +81,9 @@ def resolve(db, key):
     return {**public(row, roles(db)), "_key": key}
 
 
-def current_user(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+def current_user(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+):
     if not credentials:
         raise HTTPException(401, "请先登录", headers={"WWW-Authenticate": "Bearer"})
     with connection() as db:
@@ -93,9 +95,15 @@ def require(user, *permissions):
         raise HTTPException(403, "当前角色没有此操作权限")
 
 
-def admin(user=Depends(current_user)):
+User = Annotated[dict, Depends(current_user)]
+
+
+def admin(user: User):
     require(user, "users:manage")
     return user
+
+
+Admin = Annotated[dict, Depends(admin)]
 
 
 @router.post("/auth/register", status_code=201)
@@ -134,12 +142,12 @@ def login(data: Credentials):
 
 
 @router.get("/auth/me")
-def me(user=Depends(current_user)):
+def me(user: User):
     return {k: v for k, v in user.items() if k != "_key"}
 
 
 @router.post("/auth/logout")
-def logout(user=Depends(current_user)):
+def logout(user: User):
     with connection(write=True) as db:
         db.execute("DELETE FROM sessions WHERE digest=?", (user["_key"],))
         db.execute("DELETE FROM confirmations WHERE owner_id=?", (user["id"],))
@@ -147,7 +155,7 @@ def logout(user=Depends(current_user)):
 
 
 @router.get("/admin/users")
-def users(user=Depends(admin)):
+def users(user: Admin):
     with connection() as db:
         grants = roles(db)
         return [
@@ -157,7 +165,7 @@ def users(user=Depends(admin)):
 
 
 @router.patch("/admin/users/{uid}")
-def assign(uid: int, data: Assignment, user=Depends(admin)):
+def assign(uid: int, data: Assignment, user: Admin):
     if uid == user["id"]:
         raise HTTPException(409, "不能更改自己的角色")
     with connection(write=True) as db:
@@ -177,13 +185,13 @@ def assign(uid: int, data: Assignment, user=Depends(admin)):
 
 
 @router.get("/admin/roles")
-def list_roles(user=Depends(admin)):
+def list_roles(user: Admin):
     with connection() as db:
         return roles(db)
 
 
 @router.put("/admin/roles/{role}")
-def set_roles(role: Role, data: Grants, user=Depends(admin)):
+def set_roles(role: Role, data: Grants, user: Admin):
     if role == "admin" or not data.permissions.issubset(DEFAULTS["member"]):
         raise HTTPException(403, "管理员权限受保护")
     if "todo:read" not in data.permissions:

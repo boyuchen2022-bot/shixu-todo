@@ -3,10 +3,10 @@
 from datetime import date
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
-from .access import current_user, require, resolve
+from .access import User, require, resolve
 from .db import connection, now
 
 router = APIRouter(prefix="/api/todos", tags=["待办"])
@@ -111,35 +111,35 @@ def remove(db, uid, task_id):
 
 
 @router.get("")
-def list_todos(q: str = "", completed: bool | None = None, user=Depends(current_user)):
+def list_todos(user: User, q: str = "", completed: bool | None = None):
     require(user, "todo:read")
     with connection() as db:
         return search(db, user["id"], q, completed)
 
 
 @router.get("/{task_id}")
-def get_todo(task_id: int, user=Depends(current_user)):
+def get_todo(task_id: int, user: User):
     require(user, "todo:read")
     with connection() as db:
         return find(db, user["id"], task_id)
 
 
 @router.post("", status_code=201)
-def create_todo(item: Todo, user=Depends(current_user)):
+def create_todo(item: Todo, user: User):
     with connection(write=True) as db:
         require(resolve(db, user["_key"]), "todo:create")
         return insert_many(db, user["id"], [item])[0]
 
 
 @router.patch("/{task_id}")
-def change_todo(task_id: int, changes: Changes, user=Depends(current_user)):
+def change_todo(task_id: int, changes: Changes, user: User):
     with connection(write=True) as db:
         require(resolve(db, user["_key"]), "todo:update")
         return update(db, user["id"], task_id, changes)
 
 
 @router.delete("/{task_id}")
-def delete_todo(task_id: int, user=Depends(current_user)):
+def delete_todo(task_id: int, user: User):
     with connection(write=True) as db:
         require(resolve(db, user["_key"]), "todo:delete")
         return remove(db, user["id"], task_id)

@@ -324,4 +324,3 @@ label.toggle { display: flex; align-items: center; gap: 9px; min-height: 28px; c
 #toast.error { background: #b64b5c }
 .form-error { color: #b53851; font-size: 13px; padding: 10px 23px; background: #fff5f7 }
 .form-error.success { color: #237d5c; background: #e8fbf5 }
-

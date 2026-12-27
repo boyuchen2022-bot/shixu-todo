@@ -1,10 +1,10 @@
 """One SQLite connection per transaction, shared by all task entry points."""
 
-import os
 import json
+import os
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -64,7 +64,7 @@ CREATE INDEX IF NOT EXISTS by_owner ON todos(owner_id, id DESC);
 
 
 def now():
-    return datetime.now(timezone.utc).isoformat(timespec="microseconds")
+    return datetime.now(UTC).isoformat(timespec="microseconds")
 
 
 @contextmanager

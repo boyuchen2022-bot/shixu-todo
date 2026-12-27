@@ -1,5 +1,4 @@
 import json
-from .test_todos import client  # noqa: F401
 
 
 def test_preview_then_atomic_import(client):

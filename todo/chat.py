@@ -2,14 +2,15 @@
 
 import hashlib
 import json
+import os
 import secrets
 import time
 
-from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Form, HTTPException, UploadFile
 from pydantic import ValidationError
 
 from . import ai, files, tasks
-from .access import current_user, require, resolve
+from .access import User, require, resolve
 from .db import connection
 
 router = APIRouter(prefix="/api", tags=["智能助手"])
@@ -34,14 +35,14 @@ def match_one(db, uid, plan):
 def execute(db, user, plan, confirmed=False):
     uid = user["id"]
     action = plan["action"]
-    result = dict(
-        action=action,
-        provider=plan["provider"],
-        model=plan["model"],
-        reply=plan.get("reply", ""),
-        todos=[],
-        confirm_token=None,
-    )
+    result = {
+        "action": action,
+        "provider": plan["provider"],
+        "model": plan["model"],
+        "reply": plan.get("reply", ""),
+        "todos": [],
+        "confirm_token": None,
+    }
     require(user, "ai:use", "todo:read")
     if action in {"clarify", "analyze"}:
         return result
@@ -93,24 +94,37 @@ def execute(db, user, plan, confirmed=False):
     return result
 
 
+def local_only(user):
+    return os.getenv("CLOUD_ADMIN_ONLY", "1") == "1" and user["role"] != "admin"
+
+
 @router.get("/ai/status")
-async def status(user=Depends(current_user)):
+async def status(user: User):
     require(user, "ai:use")
-    return await ai.status()
+    result = await ai.status()
+    if local_only(user):
+        result["providers"]["cloud"]["available"] = False
+    return result
 
 
 @router.post("/chat")
 async def chat(
+    user: User,
     message: str = Form(..., min_length=1, max_length=1000),
     provider: str = Form("auto", max_length=20),
     file: UploadFile | None = None,
     confirm_token: str | None = Form(None, max_length=100),
-    user=Depends(current_user),
 ):
     require(user, "ai:use", "todo:read")
     attachment = await files.attachment_text(file) if file else ""
     try:
         if not confirm_token:
+            if local_only(user):
+                if provider == "cloud":
+                    raise HTTPException(403, "当前配置仅允许管理员调用云端模型")
+                if provider == "auto":
+                    local = (await ai.status())["providers"]["ollama"]
+                    provider = "ollama" if local["available"] else "rules"
             plan = await ai.plan(message, provider, attachment)
         with connection(write=True) as db:
             user = resolve(db, user["_key"])

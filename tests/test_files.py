@@ -9,10 +9,6 @@ from fastapi import HTTPException, UploadFile
 from todo import db, tasks
 from todo.files import attachment_text
 
-from . import test_todos
-
-client = test_todos.client
-
 
 def upload(c, name, content):
     return c.post("/api/import", files={"file": (name, content)})

@@ -10,6 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import access, chat, db, files, tasks
+from .guard import Guard
 
 load_dotenv(db.ROOT / ".env")
 STATIC = Path(__file__).parent / "static"
@@ -21,7 +22,8 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="拾序 · 待办工作台", version="0.5.0", lifespan=lifespan)
+app = FastAPI(title="拾序 · 待办工作台", version="1.0.0", lifespan=lifespan)
+app.add_middleware(Guard)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 app.include_router(tasks.router)
 app.include_router(chat.router)

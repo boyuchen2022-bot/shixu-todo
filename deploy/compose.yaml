@@ -1,0 +1,26 @@
+name: shixu
+services:
+  web:
+    image: shixu-todo:current
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: runtime
+    env_file:
+      - ../.env
+    environment:
+      TODO_DB: /app/data/todo.sqlite3
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8126:8000"
+    volumes:
+      - todo-data:/app/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  todo-data:

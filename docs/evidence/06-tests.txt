@@ -1,0 +1,8 @@
+Python 3.11 | Windows | isolated virtual environment
+python -m pip check
+No broken requirements found.
+python -m pytest -q --disable-warnings
+...........................................................              [100%]
+59 passed, 1 warning in 2.58s
+ruff check todo tests tools
+All checks passed!

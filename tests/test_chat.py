@@ -1,6 +1,3 @@
-from .test_todos import client  # noqa: F401
-
-
 def test_chat_executes_and_confirms(client):
     def chat(message, **kw):
         return client.post(
