@@ -1,0 +1,196 @@
+{
+  "protocol_note": "cloud uses the local /v1/chat/completions compatibility endpoint for this test only. No external cloud credentials used.",
+  "steps": [
+    {
+      "actor": "anonymous",
+      "method": "GET",
+      "resource": "auth/me",
+      "request": {},
+      "status": 401,
+      "body": {
+        "detail": "请先登录"
+      }
+    },
+    {
+      "actor": "student",
+      "method": "GET",
+      "resource": "admin/users",
+      "request": {},
+      "status": 403,
+      "body": {
+        "detail": "当前角色没有此操作权限"
+      }
+    },
+    {
+      "actor": "student",
+      "method": "GET",
+      "resource": "todos/1",
+      "request": {},
+      "status": 404,
+      "body": {
+        "detail": "未找到该待办"
+      }
+    },
+    {
+      "actor": "student",
+      "method": "POST",
+      "resource": "chat",
+      "request": {
+        "data": {
+          "message": "新增 整理验收材料",
+          "provider": "cloud"
+        }
+      },
+      "status": 200,
+      "body": {
+        "action": "create",
+        "provider": "cloud",
+        "model": "qwen2.5:1.5b",
+        "reply": "已添加 1 条待办。",
+        "todos": [
+          {
+            "id": 22,
+            "title": "整理验收材料",
+            "description": "",
+            "priority": "medium",
+            "category": "个人",
+            "due_date": null,
+            "completed": false,
+            "created_at": "2026-12-27T05:59:41.160852+00:00",
+            "updated_at": "2026-12-27T05:59:41.160852+00:00"
+          }
+        ],
+        "confirm_token": null
+      }
+    },
+    {
+      "actor": "mentor",
+      "method": "PATCH",
+      "resource": "admin/users/2",
+      "request": {
+        "json": {
+          "role": "viewer"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": 2,
+        "username": "student",
+        "role": "viewer",
+        "permissions": [
+          "todo:read"
+        ]
+      }
+    },
+    {
+      "actor": "student",
+      "method": "POST",
+      "resource": "todos",
+      "request": {
+        "json": {
+          "title": "测试权限"
+        }
+      },
+      "status": 403,
+      "body": {
+        "detail": "当前角色没有此操作权限"
+      }
+    },
+    {
+      "actor": "student",
+      "method": "POST",
+      "resource": "chat",
+      "request": {
+        "data": {
+          "message": "新增 测试权限",
+          "provider": "rules"
+        }
+      },
+      "status": 403,
+      "body": {
+        "detail": "当前角色没有此操作权限"
+      }
+    },
+    {
+      "actor": "mentor",
+      "method": "PUT",
+      "resource": "admin/roles/viewer",
+      "request": {
+        "json": {
+          "permissions": [
+            "todo:read",
+            "todo:create"
+          ]
+        }
+      },
+      "status": 200,
+      "body": {
+        "admin": [
+          "todo:read",
+          "todo:create",
+          "todo:update",
+          "todo:delete",
+          "todo:import",
+          "todo:export",
+          "ai:use",
+          "users:manage"
+        ],
+        "member": [
+          "todo:read",
+          "todo:create",
+          "todo:update",
+          "todo:delete",
+          "todo:import",
+          "todo:export",
+          "ai:use"
+        ],
+        "viewer": [
+          "todo:create",
+          "todo:read"
+        ]
+      }
+    },
+    {
+      "actor": "student",
+      "method": "POST",
+      "resource": "todos",
+      "request": {
+        "json": {
+          "title": "权限已生效"
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": 23,
+        "title": "权限已生效",
+        "description": "",
+        "priority": "medium",
+        "category": "个人",
+        "due_date": null,
+        "completed": false,
+        "created_at": "2026-12-27T05:59:41.214507+00:00",
+        "updated_at": "2026-12-27T05:59:41.214507+00:00"
+      }
+    },
+    {
+      "actor": "student",
+      "method": "POST",
+      "resource": "auth/logout",
+      "request": {},
+      "status": 200,
+      "body": {
+        "ok": true
+      }
+    },
+    {
+      "actor": "student",
+      "method": "GET",
+      "resource": "auth/me",
+      "request": {},
+      "status": 401,
+      "body": {
+        "detail": "登录已失效，请重新登录"
+      }
+    }
+  ]
+}

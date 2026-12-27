@@ -1,6 +1,7 @@
 """One SQLite connection per transaction, shared by all task entry points."""
 
 import os
+import json
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -8,7 +9,31 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+MEMBER = [
+    "todo:read",
+    "todo:create",
+    "todo:update",
+    "todo:delete",
+    "todo:import",
+    "todo:export",
+    "ai:use",
+]
+DEFAULTS = {
+    "admin": [*MEMBER, "users:manage"],
+    "member": MEMBER,
+    "viewer": ["todo:read"],
+}
+
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS roles (
+    name TEXT PRIMARY KEY,
+    permissions TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+    digest TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    expires REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL COLLATE NOCASE UNIQUE,
@@ -62,6 +87,7 @@ def initialize():
     with connection() as db:
         db.execute("PRAGMA journal_mode=WAL")
         db.executescript(SCHEMA)
-        db.execute(
-            "INSERT OR IGNORE INTO users VALUES (1,'local','!','member',?)", (now(),)
+        db.executemany(
+            "INSERT OR IGNORE INTO roles VALUES(?,?)",
+            [(role, json.dumps(grants)) for role, grants in DEFAULTS.items()],
         )

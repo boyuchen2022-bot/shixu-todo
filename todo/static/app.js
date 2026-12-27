@@ -40,7 +40,7 @@ const isoDay = date => [date.getFullYear(), date.getMonth()+1, date.getDate()]
   .map(n => String(n).padStart(2, '0')).join('-');
 const today = () => isoDay(new Date());
 const priorities = {high:'高', medium:'中', low:'低'};
-const roles = {admin:'管理员', member:'普通用户', viewer:'只读用户'};
+const roles = {admin:'管理员', member:'普通用户', viewer:'访客'};
 const options = (values, active) => Object.entries(values).map(([id, text]) =>
   `<option value="${escapeHTML(id)}" ${id===active?'selected':''}>${escapeHTML(text)}</option>`).join('');
 
@@ -51,6 +51,14 @@ const ui = {
 const can = permission => !ui.auth || !!ui.user?.permissions.includes(permission);
 let toastTimer;
 function toast(message, error=false) {
+  if ($('#modal').open) {
+    const warning = $('#modal .form-error');
+    warning.classList.toggle('success', !error);
+    warning.textContent = message;
+    warning.hidden = false;
+    warning.scrollIntoView({block:'nearest'});
+    return;
+  }
   const box = $('#toast');
   box.hidden = false;
   box.classList.toggle('error', error);
@@ -79,7 +87,10 @@ async function request(path, {method='GET', data, file=false}={}) {
   if (session !== ui.session) throw new Error('会话已切换');
   if (!response.ok) {
     const {detail} = await response.json().catch(() => ({}));
-    if (response.status===401 && ui.token) ui.auth?.reset();
+    if (response.status===401 && ui.token) {
+      ui.auth?.reset();
+      toast('会话已过期，请重新登录',true);
+    }
     throw new Error((Array.isArray(detail) ? detail[0]?.msg : detail) || '请求失败，请稍后重试');
   }
   if (file) return response.blob();
@@ -149,7 +160,7 @@ function renderOverview() {
   const counts = Object.fromEntries(Object.entries(views).map(([name,[,,matches]]) =>
     [name,ui.todos.filter(matches).length]));
   $('#today').textContent = new Date().toLocaleDateString('zh-CN',
-    {year:'numeric',month:'long',day:'numeric',weekday:'long'});
+    {year:'numeric',month:'long',day:'numeric',weekday:'long'}).replace('星期','　星期');
   $('#views').innerHTML = ['all','today','high','done'].map(key => `
     <button data-view="${key}" aria-current="${ui.view === key}">
       ${icon(views[key][1])}${views[key][0]}<small>${counts[key]}</small>
@@ -227,12 +238,14 @@ function row(t) {
   </article>`;
 }
 
+function pageSize() {
+  if (window.innerWidth < 1120) return 8;
+  const height = parseFloat(getComputedStyle($('#rows')).getPropertyValue('--row-height'));
+  return Math.max(3, Math.floor(($('#rows').clientHeight+0.5) / height));
+}
+
 function renderList() {
   const data = filtered();
-  const size = 8;
-  const pages = Math.max(1,Math.ceil(data.length/size));
-  ui.page = Math.max(1, Math.min(pages, ui.page));
-  const start = (ui.page-1)*size;
   $('#listLabel').textContent = views[ui.view][0];
   $('#amount').textContent = data.length;
   const active = {due:ui.due, category:ui.category,
@@ -240,6 +253,11 @@ function renderList() {
   $('#chips').innerHTML = Object.entries(active).filter(([,v])=>v).map(([key,value]) =>
     `<button data-remove="${key}">${escapeHTML(value)} ${icon('x')}</button>`).join('');
   $('#chips').hidden = !$('#chips').children.length;
+  const size = pageSize();
+  ui.size = size;
+  const pages = Math.max(1,Math.ceil(data.length/size));
+  ui.page = Math.max(1, Math.min(pages, ui.page));
+  const start = (ui.page-1)*size;
   document.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => {
     ui[b.dataset.remove] = b.dataset.remove==='order'?'new':'';
     ui.page = 1;
@@ -369,6 +387,9 @@ document.addEventListener('DOMContentLoaded', () => {
       renderList();
     },'应用排序');
   $('#search').oninput = () => {ui.page=1;renderList()};
+  new ResizeObserver(() => {
+    if (!$('#workspace').hidden && ui.size!==pageSize()) renderList();
+  }).observe($('#rows'));
   $('#rows').addEventListener('click', event => {
     const article = event.target.closest('.row');
     if (!article) return;

@@ -57,3 +57,13 @@ sqlite3 -readonly -header -column data/todo.sqlite3 "SELECT id,title,completed,d
 模型只提议结构化操作。后端负责字段检查、限定数据所属用户、调用与网页相同的任务函数。删除需要 5 分钟内二次确认，确认前若内容发生改变则拒绝执行。当前阶段仅供本机运行。
 
 [聊天实测](docs/evidence/03-chat.png) · [删除确认](docs/evidence/03-confirm.png) · [模型与数据库对照](docs/evidence/03-model-db.json) · [Ollama 原始调用](docs/evidence/03-ollama.json)
+
+## 阶段 4 · 1126 Ollama 与 RBAC
+
+首次启动前可运行 `python -m todo.seed`，在本机生成三组独立随机密码与演示任务。仅在本机查看 `data/accounts.txt`，已有账号不覆盖。管理员 mentor 分配角色和权限，student 为普通用户，reader 默认为只读。自行注册默认为普通用户，注册接口拒绝指定角色。角色配置保存在数据库中，管理员也不能读取他人的待办。
+
+密码使用 Argon2id 处理。登录后使用 24 小时有效的随机 Bearer Token，数据库只保存摘要，注销立即失效。每次请求都从数据库读取当前权限。AI 调用结束后会再次检查会话及权限。
+
+[登录](docs/evidence/04-login.png) · [本地模型](docs/evidence/04-home.png) · [角色管理](docs/evidence/04-roles.png) · [访问控制结果](docs/evidence/04-permissions.json)
+
+本阶段实测切换了 Ollama 原生接口与本机 OpenAI 兼容接口。后者用本地 /v1/chat/completions 验证请求协议，尚未向云端厂商发起真实计费调用。

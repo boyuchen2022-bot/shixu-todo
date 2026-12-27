@@ -1,0 +1,69 @@
+#gate {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: radial-gradient(ellipse at 14% 5%,#eee6ff,transparent 60%),
+    radial-gradient(ellipse at 90% 95%,#e5e5fc,transparent 60%),#f7f7fb;
+}
+.signin {
+  width: min(980px,100%);
+  min-height: 560px;
+  display: grid;
+  grid-template-columns: 53% 47%;
+  background: white;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 28px 78px #58478016, 0 2px 9px #60449709;
+}
+.scene {
+  position: relative;
+  background: url("/static/horizon.svg") center bottom/100% auto no-repeat,
+    linear-gradient(165deg,#e5dcff 0%,#dcd8ff 47%,#fee0f4);
+  padding: 38px 42px;
+}
+.scene .brand { gap: 11px }
+.intro { margin-top: 54px }
+.intro h1 { font-size: clamp(22px,2.45vw,30px); color: #302952; font-weight: 650 }
+.intro p { font-size: 14px; color: #645b85; margin-top: 11px; line-height: 1.8 }
+.auth { align-self: center; padding: 40px clamp(35px,5vw,70px) }
+.auth .brand { display: none }
+.auth h2 { font-size: 27px; font-weight: 650; letter-spacing: .02em }
+.auth p { color: var(--muted); font-size: 14px; margin: 5px 0 32px }
+.auth label { display: block; font-size: 13px; font-weight: 500; margin: 19px 0 7px }
+.auth form>div { display: flex; align-items: center; gap: 11px; border: 1px solid var(--border); border-radius: 11px; padding: 0 9px 0 14px; color: var(--muted) }
+.auth form>div:focus-within { border-color: #b29ae8; box-shadow: 0 0 0 3px #f4f1fd }
+.auth input { padding: 12px 0; color: var(--ink); border: 0; outline: none }
+.auth .icon { color: var(--muted) }
+.auth .primary { width: 100%; height: 46px; font-size: 15px; margin-top: 28px; font-weight: 600; border-radius: 11px; letter-spacing: .04em }
+.auth .error { display: block; margin-top: 9px }
+.auth footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 22px }
+.auth footer button { color: var(--deep); font-weight: 600 }
+@media(max-width:760px) {
+  #gate { padding: 15px }
+  .signin { width: min(440px,100%); display: block; min-height: 0; background: linear-gradient(145deg,#f4f0ff,white 38%) }
+  .scene { display: none }
+  .auth { padding: 30px clamp(24px,7.5vw,46px) 42px }
+  .auth .brand { display: flex; margin-bottom: 30px; font-size: 20px }
+  .auth .brand img { width: 34px; height: 34px }
+  .auth h2 { font-size: 24px }
+  .auth p { margin-bottom: 25px }
+}
+dialog.admin { width: min(560px,95vw) }
+dialog.admin .dialog-body { gap: 21px }
+.member-list { max-height: 182px; overflow: auto; margin-top: 7px; padding-right: 5px }
+.member { display: flex; gap: 8px; padding: 10px 0; align-items: center; border-bottom: 1px solid var(--line) }
+.member strong { margin-right: auto; font-weight: 500; font-size: 13px }
+.member select { padding: 6px; width: 100px; font-size: 13px; flex: none }
+.member .avatar { width: 31px; height: 31px; font-size: 14px }
+.member .ghost, #grants .ghost { font-size: 13px; height: 33px; padding: 0 11px; flex: none }
+#grants .note { margin: 7px 0 12px }
+#grants section { background: #f9f9fd; padding: 15px; border-radius: 12px }
+#grants strong { display: block; margin-bottom: 9px; color: var(--deep) }
+#grants .ghost { width: 100%; margin-top: 9px }
+@media(max-width:420px) {
+  .member .avatar { display: none }
+  dialog.admin .dialog-body { padding: 14px }
+  #grants section { padding: 10px }
+  #grants .pair { gap: 8px }
+}

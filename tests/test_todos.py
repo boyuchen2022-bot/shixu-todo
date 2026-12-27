@@ -7,6 +7,11 @@ from todo.main import app
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("TODO_DB", str(tmp_path / "test.sqlite3"))
     with TestClient(app) as c:
+        account = c.post(
+            "/api/auth/register",
+            json={"username": "tester", "password": "testing-test"},
+        ).json()
+        c.headers.update({"Authorization": "Bearer " + account["token"]})
         yield c
 
 

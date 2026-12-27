@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException
 from pydantic import ValidationError
 
 from . import ai, tasks
-from .access import current_user, require
+from .access import current_user, require, resolve
 from .db import connection
 
 router = APIRouter(prefix="/api", tags=["智能助手"])
@@ -112,6 +112,7 @@ async def chat(
         if not confirm_token:
             plan = await ai.plan(message, provider, attachment)
         with connection(write=True) as db:
+            user = resolve(db, user["_key"])
             if confirm_token:
                 row = db.execute(
                     "SELECT plan FROM confirmations WHERE digest=? AND owner_id=? AND expires>?",
