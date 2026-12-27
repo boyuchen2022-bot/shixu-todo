@@ -1,0 +1,12 @@
+.transfer { display: grid; gap: 12px; min-width: 0 }
+.transfer+.transfer { border-top: 1px solid var(--line); padding-top: 17px }
+.transfer h3 { display: flex; align-items: center; gap: 9px }
+.transfer h3 .glyph { color: var(--accent) }
+.transfer .file-input { position: relative; color: var(--sub); background: #faf9ff; padding: 17px; border-radius: 9px; border: 1px dashed #ccc1ed; display: flex; align-items: center; gap: 12px; cursor: pointer }
+.file-input span:first-child { border-radius: 7px; color: var(--deep); background: white; border: 1px solid #ded3f4; padding: 6px 9px; white-space: nowrap }
+.file-input:focus-within { outline: 2px solid #ab8fe9 }
+.file-input input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+#importName { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.transfer .actions { width: 100%; justify-content: space-between }
+.transfer button { font-size: 13px }
+#template { color: var(--deep) }

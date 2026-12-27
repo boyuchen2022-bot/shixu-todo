@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import access, chat, db, tasks
+from . import access, chat, db, files, tasks
 
 load_dotenv(db.ROOT / ".env")
 STATIC = Path(__file__).parent / "static"
@@ -21,11 +21,12 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="拾序 · 待办工作台", version="0.4.0", lifespan=lifespan)
+app = FastAPI(title="拾序 · 待办工作台", version="0.5.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 app.include_router(tasks.router)
 app.include_router(chat.router)
 app.include_router(access.router)
+app.include_router(files.router)
 
 
 @app.exception_handler(RequestValidationError)

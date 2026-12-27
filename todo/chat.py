@@ -5,10 +5,10 @@ import json
 import secrets
 import time
 
-from fastapi import APIRouter, Depends, Form, HTTPException
+from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
 from pydantic import ValidationError
 
-from . import ai, tasks
+from . import ai, files, tasks
 from .access import current_user, require, resolve
 from .db import connection
 
@@ -103,11 +103,12 @@ async def status(user=Depends(current_user)):
 async def chat(
     message: str = Form(..., min_length=1, max_length=1000),
     provider: str = Form("auto", max_length=20),
+    file: UploadFile | None = None,
     confirm_token: str | None = Form(None, max_length=100),
     user=Depends(current_user),
 ):
     require(user, "ai:use", "todo:read")
-    attachment = ""
+    attachment = await files.attachment_text(file) if file else ""
     try:
         if not confirm_token:
             plan = await ai.plan(message, provider, attachment)

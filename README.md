@@ -67,3 +67,11 @@ sqlite3 -readonly -header -column data/todo.sqlite3 "SELECT id,title,completed,d
 [登录](docs/evidence/04-login.png) · [本地模型](docs/evidence/04-home.png) · [角色管理](docs/evidence/04-roles.png) · [访问控制结果](docs/evidence/04-permissions.json)
 
 本阶段实测切换了 Ollama 原生接口与本机 OpenAI 兼容接口。后者用本地 /v1/chat/completions 验证请求协议，尚未向云端厂商发起真实计费调用。
+
+## 阶段 5 · 1203 导入导出与附件
+
+普通导入支持 UTF-8 CSV、JSON，每次最多 500 条且不超过 1 MiB，任一记录无效则整批不写入。导出范围为当前用户的全部记录。超过导入上限的大文件需要拆分。导出文件不含原始编号或账号字段，重复导入会追加记录。
+
+聊天框可上传 TXT、Markdown、CSV、JSON，限 6000 字、最多 50 条任务。选择「分析附件」只返回分析，选择「提取任务并批量导入」会先给出预览。导入需同时拥有新增和导入权限。示例见 [examples](examples/)。
+
+[文件操作](docs/evidence/05-file.png) · [模型分析](docs/evidence/05-analysis.png) · [批量预览](docs/evidence/05-preview.png) · [写入结果](docs/evidence/05-result.png) · [接口与数据库记录](docs/evidence/05-files.json)

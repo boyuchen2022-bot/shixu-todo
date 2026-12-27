@@ -71,7 +71,7 @@
 .bubble ul { white-space: normal; list-style: none; margin: 5px 0; padding: 0; max-height: min(230px,28vh); overflow: auto }
 .bubble li { padding: 5px 0; font-size: 12px; border-top: 1px solid #e9e7f1 }
 .bubble li b { color: var(--deep) }
-.bubble li small { color: var(--sub); margin-left: 5px; white-space: nowrap }
+.bubble li small { color: var(--sub); display: block; font-size: 11px; margin-top: 2px }
 .bubble.thinking { color: var(--sub) }
 #confirmActions { display: flex; gap: 8px; margin: 8px 0 }
 #confirmActions button { height: 32px; padding: 0 11px; font-size: 12px }

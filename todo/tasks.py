@@ -6,7 +6,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
-from .access import current_user, require
+from .access import current_user, require, resolve
 from .db import connection, now
 
 router = APIRouter(prefix="/api/todos", tags=["待办"])
@@ -126,20 +126,20 @@ def get_todo(task_id: int, user=Depends(current_user)):
 
 @router.post("", status_code=201)
 def create_todo(item: Todo, user=Depends(current_user)):
-    require(user, "todo:create")
     with connection(write=True) as db:
+        require(resolve(db, user["_key"]), "todo:create")
         return insert_many(db, user["id"], [item])[0]
 
 
 @router.patch("/{task_id}")
 def change_todo(task_id: int, changes: Changes, user=Depends(current_user)):
-    require(user, "todo:update")
     with connection(write=True) as db:
+        require(resolve(db, user["_key"]), "todo:update")
         return update(db, user["id"], task_id, changes)
 
 
 @router.delete("/{task_id}")
 def delete_todo(task_id: int, user=Depends(current_user)):
-    require(user, "todo:delete")
     with connection(write=True) as db:
+        require(resolve(db, user["_key"]), "todo:delete")
         return remove(db, user["id"], task_id)

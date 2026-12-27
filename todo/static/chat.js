@@ -2,7 +2,7 @@
 
 ui.chat = (() => {
   const names = {auto:'自动选择', cloud:'云端模型', ollama:'本地 Ollama', rules:'中文规则'};
-  let status = {}, attachment = null, confirmation = '', busy = false;
+  let status = {rules:{available:true,model:names.rules}}, attachment = null, confirmation = '', busy = false;
 
   function setup() {
     const chat = $('#chat');
@@ -33,7 +33,7 @@ ui.chat = (() => {
           <button id="send" class="primary icon" aria-label="发送" title="发送">${icon('send')}</button>
         </div>
       </form>
-      <small id="modelHint"></small>`;
+      <small id="modelHint">自动模式优先使用已配置的云端模型</small>`;
     $('#openChat').onclick = () => {
       chat.classList.add('open');
       $('#message').focus();
@@ -71,7 +71,7 @@ ui.chat = (() => {
           <button class="icon" aria-label="移除附件">${icon('x')}</button></div>
           <div><button data-suggestion>分析附件</button>${can('todo:import')?'<button data-suggestion>提取任务并批量导入</button>':''}</div>`;
         $('#chosen .icon').onclick = resetFile;
-        $('#chosen [data-suggestion]:last-child').click();
+        if (!$('#message').value.trim()) $('#chosen [data-suggestion]:last-child').click();
       };
     }
     chat.onclick = event => {
@@ -110,9 +110,14 @@ ui.chat = (() => {
   }
   function showProvider() {
     const provider = $('#provider').value;
+    const hintBox = $('#modelHint');
+    if (provider==='auto' && !status.cloud) {
+      hintBox.textContent = '自动模式优先使用已配置的云端模型';
+      return;
+    }
     const actual = provider==='auto' ? (status.cloud?.available?'cloud':status.ollama?.available?'ollama':'rules') : provider;
     const model = status[actual];
-    let hint = model?.available ? model.model : names[actual]+'当前不可用';
+    let hint = !model ? '正在检查模型状态…' : model.available ? model.model : names[actual]+'当前不可用';
     if (actual==='cloud') hint += ' · 消息和附件将发送至云端';
     if (actual==='rules') hint += ' · 不调用大模型';
     if (actual==='ollama' && model?.available) hint = 'Ollama · '+hint;
@@ -164,10 +169,15 @@ ui.chat = (() => {
     const line = bubble('assistant',data.reply);
     if (data.todos?.length) {
       const items = document.createElement('ul');
-      items.innerHTML = data.todos.map(task => `<li>
-        ${task.id?`<b>#${Number(task.id)}</b>`:''} ${escapeHTML(task.title)}
-        ${task.due_date?`<small>${escapeHTML(task.due_date)}</small>`:''}
-      </li>`).join('');
+      items.innerHTML = data.todos.map(task => {
+        const meta = [task.completed?'已完成':'未完成', task.due_date,
+          data.confirm_token && task.priority && priorities[task.priority]+'优先级',
+          data.confirm_token && task.category].filter(Boolean);
+        return `<li>
+          ${task.id?`<b>#${Number(task.id)}</b>`:''} ${escapeHTML(task.title)}
+          <small>${escapeHTML(meta.join(' · '))}</small>
+        </li>`;
+      }).join('');
       line.append(items);
     }
     if (data.confirm_token) {
@@ -212,7 +222,13 @@ ui.chat = (() => {
         $('#message').value = '';
         resetFile();
       }
-      if (!response.confirm_token) await run(null,reload);
+      if (!response.confirm_token) {
+        if (['create','import'].includes(response.action)) {
+          ui.order = 'new';
+          changeView('all');
+        }
+        await run(null,reload);
+      }
     } catch (error) {
       if (loading.isConnected) {
         loading.remove();
