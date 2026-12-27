@@ -7,7 +7,7 @@ ui.chat = (() => {
   function setup() {
     const chat = $('#chat');
     const enabled = can('ai:use');
-    chat.hidden = $('#openChat').hidden = !enabled;
+    chat.hidden = true;
     chat.innerHTML = '';
     if (!enabled) return;
     attachment = null;
@@ -15,7 +15,7 @@ ui.chat = (() => {
     busy = false;
     chat.innerHTML = `
       <div class="panel-head">
-        <span class="assistant-mark">${icon('sparkle')}</span><h2>AI 助手</h2>
+        <span class="assistant-mark">${icon('sparkle')}</span><h2>自习助手</h2>
         <div class="actions">
           <select id="provider" aria-label="选择模型">${options(names,'auto')}</select>
           <button class="icon" id="clearChat" title="清空对话" aria-label="清空对话">${icon('delete')}</button>
@@ -25,7 +25,7 @@ ui.chat = (() => {
       <div id="history" role="log" aria-label="会话消息"></div>
       <div id="chosen" hidden></div>
       <form id="composer">
-        <textarea id="message" aria-label="发送给 AI 助手" rows="2" maxlength="1000" placeholder="用一句话安排待办…"></textarea>
+        <textarea id="message" aria-label="发送给 自习助手" rows="2" maxlength="1000" placeholder="查空位、预约座位或导入学习计划…"></textarea>
         <div>
           ${ui.files ? `<button type="button" id="attach" aria-label="上传附件" class="icon" title="添加 TXT、MD、CSV 或 JSON 文件">${icon('clip')}</button>
           <input id="chatFile" type="file" accept=".txt,.md,.csv,.json" hidden>` : ''}
@@ -34,10 +34,6 @@ ui.chat = (() => {
         </div>
       </form>
       <small id="modelHint">自动模式优先使用已配置的云端模型</small>`;
-    $('#openChat').onclick = () => {
-      chat.classList.add('open');
-      $('#message').focus();
-    };
     $('#closeChat').onclick = close;
     $('#clearChat').onclick = () => {
       $('#message').value = '';
@@ -83,7 +79,7 @@ ui.chat = (() => {
     welcome();
     refreshStatus();
   }
-  function close() { $('#chat').classList.remove('open') }
+  function close() { $('#chatShade').hidden = $('#chat').hidden = true; }
   function resetFile() {
     attachment = null;
     $('#chosen').hidden = true;
@@ -126,9 +122,8 @@ ui.chat = (() => {
   function welcome() {
     confirmation = '';
     const examples = [
-      ['search','查询未完成的任务'],
-      ...(can('todo:create')?[['plus','新增 明天提交周报']]:[]),
-      ...(can('todo:update')?[['done','完成指定编号的待办','完成 #']]:[]),
+      ['search','现在有哪些空位'], ['chair','预约明天14:00到16:00 A-03'],
+      ['date','我的预约'],['book','新增 明天背英语单词']
     ];
     $('#history').innerHTML = `<section class="welcome">
       <div class="flight">
@@ -144,8 +139,8 @@ ui.chat = (() => {
           <circle cx="199" cy="28" r="3.5" fill="#f7c584"/><circle cx="42" cy="39" r="3" fill="#c3d3fb"/>
         </svg>
       </div>
-      <h3>你好，我是拾序助手</h3>
-      <p>告诉我想安排的事，或输入编号修改待办。</p>
+      <h3>你好，我是自习助手</h3>
+      <p>帮你查空位、安排预约，也能从附件中提取学习任务。</p>
       <div class="examples">
         ${examples.map(([i,label,prompt]) => `<button data-suggestion="${prompt||label}">${icon(i)}${label}${icon('right')}</button>`).join('')}
       </div>
@@ -180,11 +175,22 @@ ui.chat = (() => {
       }).join('');
       line.append(items);
     }
+    if (data.action==='availability' && data.seats?.length) {
+      const links=document.createElement('div');
+      links.className='seat-jumps';
+      data.seats.slice(0,8).forEach(code=>{
+        const jump=document.createElement('button');
+        jump.textContent=code;
+        jump.onclick=()=>{close(); jumpToSeat(code,data);};
+        links.append(jump);
+      });
+      line.append(links);
+    }
     if (data.confirm_token) {
       confirmation = data.confirm_token;
       line.insertAdjacentHTML('beforeend',`<div id="confirmActions">
         <button class="ghost">取消</button>
-        <button class="primary">${data.action.includes('delete')?'确认删除':'确认导入'}</button></div>`);
+        <button class="primary">${escapeHTML(data.confirm_label || (data.action==='delete'?'确认删除':'确认导入'))}</button></div>`);
       $('#confirmActions .ghost').onclick = () => {cancel();bubble('assistant','已取消操作。')};
       $('#confirmActions .primary').onclick = () => send(true);
     }
@@ -214,7 +220,7 @@ ui.chat = (() => {
     const loading = bubble('assistant thinking','正在处理…');
     setBusy(true);
     try {
-      const response = await request('/chat',{method:'POST',data});
+      const response = await request('/study-chat',{method:'POST',data});
       if (!loading.isConnected) return;
       loading.remove();
       renderResult(response);
@@ -227,7 +233,7 @@ ui.chat = (() => {
           ui.order = 'new';
           changeView('all');
         }
-        await run(null,reload);
+        await run(null,refreshAfterChat);
       }
     } catch (error) {
       if (loading.isConnected) {

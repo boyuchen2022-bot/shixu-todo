@@ -6,31 +6,32 @@ from datetime import date, timedelta
 
 from dotenv import load_dotenv
 
-from . import db, tasks
+from . import db, rooms, tasks
 from .access import hasher
 
 
 def seed():
     load_dotenv(db.ROOT / ".env")
     db.initialize()
+    rooms.seed_demo()
     location = (
         db.ROOT / os.environ.get("TODO_DB", "data/todo.sqlite3")
     ).parent / "accounts.txt"
     accounts = [("mentor", "admin"), ("student", "member"), ("reader", "viewer")]
     items = [
-        ("完成项目初始化与依赖清单", "开发", "medium", -2, True),
-        ("归档本周会议记录", "实习", "low", 1, False),
-        ("准备项目演示讲稿", "答辩", "high", 3, False),
-        ("核对 SQLite 查询结果", "开发", "medium", 0, True),
-        ("补充附件导入样例", "开发", "low", -1, False),
-        ("复习权限控制与令牌校验", "学习", "medium", 1, False),
-        ("提交实习周报", "实习", "high", 0, False),
+        ("整理线性代数错题", "数学", "medium", -2, True),
+        ("复习英语高频词汇", "外语", "low", 1, False),
+        ("完成计算机网络习题", "课程", "high", 3, False),
+        ("精读两篇英语阅读", "外语", "medium", 0, True),
+        ("复习概率论第三章", "数学", "low", -1, False),
+        ("阅读《乡土中国》", "学习", "medium", 1, False),
+        ("整理今天的自习笔记", "复习", "high", 0, False),
     ]
     if location.exists():
         print("已保留现有账号信息。")
         return
     lines = [
-        "拾序 · 仅供本机与验收使用，请勿提交、上传或公开分享",
+        "Hi 自习室 · 仅供本机与验收使用，请勿提交、上传或公开分享",
         "用户名    角色    独立随机密码",
         "",
     ]

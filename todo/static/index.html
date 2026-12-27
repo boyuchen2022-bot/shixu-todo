@@ -3,80 +3,118 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f2efff">
-  <title>拾序 · 待办工作台</title>
+  <meta name="theme-color" content="#f1effd">
+  <title>Hi 自习室 · 在线选座</title>
+  <link rel="preload" as="image" href="/static/room.webp">
   <link rel="icon" type="image/svg+xml" href="/static/mark.svg">
   <link rel="stylesheet" href="/static/styles.css">
-  <script defer src="/static/app.js"></script>
   <link rel="stylesheet" href="/static/chat.css">
-  <script defer src="/static/chat.js"></script>
   <link rel="stylesheet" href="/static/auth.css">
-  <script defer src="/static/auth.js"></script>
   <link rel="stylesheet" href="/static/files.css">
+  <link rel="stylesheet" href="/static/room.css">
+  <link rel="stylesheet" href="/static/floor.css">
+  <script defer src="/static/app.js"></script>
+  <script defer src="/static/auth.js"></script>
   <script defer src="/static/files.js"></script>
+  <script defer src="/static/chat.js"></script>
+  <script defer src="/static/floor.js"></script>
+  <script defer src="/static/study.js"></script>
 </head>
 <body>
-  <main id="gate" hidden></main>
-  <div id="workspace" hidden>
-    <button id="shade" aria-label="收起导航" hidden></button>
-    <aside id="sidebar" aria-label="导航栏">
-      <div class="brand"><img src="/static/mark.svg" alt="">拾序
-        <button class="icon mobile" id="closeNav" aria-label="收起导航" data-icon="x"></button>
+<div id="workspace">
+  <button id="shade" aria-label="收起导航" hidden></button>
+  <aside id="sidebar" aria-label="导航">
+    <a class="brand" href="#seats"><img src="/static/mark.svg" alt=""><span>Hi 自习室</span></a>
+    <button class="icon mobile" id="closeNav" data-icon="x" aria-label="关闭导航"></button>
+    <div class="rail-label">自习空间</div>
+    <nav id="navigation">
+      <button data-page="seats"><span data-icon="chair"></span><span id="seat-nav">座位预约</span></button>
+      <button data-page="orders"><span data-icon="date"></span>我的预约</button>
+      <button data-page="plans"><span data-icon="book"></span>学习计划</button>
+      <button data-page="stats"><span data-icon="chart"></span>自习记录</button>
+      <button data-assist><span data-icon="sparkle"></span>自习助手</button>
+    </nav>
+    <div id="management" hidden>
+      <div class="rail-label">空间管理</div>
+      <nav>
+        <button data-page="all"><span data-icon="clipboard"></span>预约管理</button>
+        <button id="members"><span data-icon="users"></span>会员管理</button>
+        <button data-page="clean"><span data-icon="broom"></span>清洁维护</button>
+      </nav>
+    </div>
+    <div class="rail-base">
+      <div class="hours"><span data-icon="sun"></span><span>开放时间<b>08:00 – 23:00</b></span></div>
+      <button id="rules"><span data-icon="info"></span>入座须知</button>
+    </div>
+  </aside>
+  <main>
+    <div id="topline">
+      <button id="openNav" class="icon mobile" data-icon="menu" aria-label="展开导航"></button>
+      <div><h1 id="headline">座位预约</h1><strong id="compactName">Hi 自习室</strong><div id="subline">查看座位状态，选择喜欢的学习位置</div></div>
+      <div class="actions">
+        <span class="day"><span data-icon="date"></span><span id="day"></span></span>
+        <button class="ghost" id="openChat" aria-label="AI 自习助手" data-assist><span data-icon="sparkle"></span><span>AI 自习助手</span></button>
+        <div id="account"></div>
       </div>
-      <div class="section-label">我的清单</div>
-      <nav id="views"></nav>
-      <section id="calendar" aria-label="按截止日期筛选"></section>
-      <div id="tools">
-        <div class="section-label">工作空间</div>
-        <button id="files" hidden><span data-icon="folder"></span>导入导出</button>
-        <button id="members" hidden><span data-icon="users"></span>角色与权限</button>
+    </div>
+    <section id="seats" class="page">
+      <div class="filters">
+        <div class="live"><i></i><strong id="mode">实时座位</strong>
+          <span id="updated"></span><button id="refreshSeats" class="icon" data-icon="refresh" title="刷新座位" aria-label="刷新座位"></button></div>
+        <label class="control"><span data-icon="grid"></span><select id="zone" aria-label="区域"><option value="">全部区域</option>
+        <option>临窗区</option><option>开放区</option><option>静音区</option><option>专注区</option></select></label>
+        <label class="control"><input type="date" id="date" aria-label="预约日期"></label>
+        <button id="period" class="control"><span data-icon="clock"></span><span id="target">当前时段</span><span data-icon="down"></span></button>
       </div>
-      <div class="account" hidden>
-        <span class="avatar" id="avatar"></span>
-        <div><strong id="username"></strong><small id="role"></small></div>
-        <button class="icon" id="logout" title="退出登录" aria-label="退出登录" data-icon="logout"></button>
-      </div>
-    </aside>
-    <main class="canvas">
-      <header class="topbar">
-        <button class="icon mobile" id="openNav" aria-label="展开导航" data-icon="menu"></button>
-        <div>
-          <h1>待办工作台</h1>
-          <div id="today"></div>
-        </div>
-        <div class="actions">
-          <button id="refresh" class="icon ghost" aria-label="刷新清单" title="刷新清单" data-icon="refresh"></button>
-          <button id="openChat" class="ghost" hidden><span data-icon="sparkle"></span>AI 助手</button>
-          <button id="new" class="primary"><span data-icon="plus"></span>新建待办</button>
-        </div>
-      </header>
-      <section id="metrics" aria-label="统计概览"></section>
-      <div class="panels">
-        <section id="list" class="panel" aria-label="待办列表">
-          <div class="panel-head">
-            <h2 id="listLabel">全部待办</h2><span id="amount"></span>
+      <div class="counters" id="counters"></div>
+      <div class="map-layout">
+        <article id="mapCard" class="card">
+          <div class="map-top">
+            <div id="floors" class="seg"><button data-floor="A" aria-pressed="true">一楼 · A 区</button><button data-floor="B">二楼 · B 区</button></div>
             <div class="actions">
-              <button id="filters" class="ghost"><span data-icon="filter"></span>筛选</button>
-              <button id="sort" class="ghost"><span data-icon="sort"></span>排序</button>
+              <button class="icon" id="zoomOut" aria-label="缩小" data-icon="minus"></button>
+              <button id="zoom" title="恢复大小">100%</button>
+              <button class="icon" id="zoomIn" aria-label="放大" data-icon="plus"></button>
+              <button class="icon" id="expand" aria-label="展开平面图" title="展开平面图" data-icon="expand"></button>
             </div>
           </div>
-          <label class="search">
-            <span data-icon="search"></span>
-            <input type="search" id="search" placeholder="搜索标题、分类、描述或 #编号" maxlength="120" aria-label="搜索待办">
-            <kbd>/</kbd>
-          </label>
-          <div id="chips" hidden></div>
-          <div class="table-header">
-            <span>待办事项</span><span>优先级</span><span>截止日期</span><span>操作</span>
-          </div>
-          <div id="rows"></div>
-          <footer id="paging"></footer>
-        </section>
-        <aside id="chat" class="panel" aria-label="AI 助手" hidden></aside>
+          <div id="mapScroll"><div id="floorCanvas"><div class="empty">正在加载座位图…</div></div></div>
+          <div id="legend"></div>
+        </article>
+        <article id="detail" class="card"></article>
       </div>
-    </main>
-  </div>
-  <dialog id="modal" aria-labelledby="modalTitle"></dialog>
-  <div id="toast" role="status" hidden></div>
+      <div class="below">
+        <article class="card" id="times"></article>
+        <article class="card" id="recent"></article>
+      </div>
+    </section>
+    <section id="orders" class="page" hidden></section>
+    <section id="stats" class="page" hidden></section>
+    <section id="clean" class="page" hidden></section>
+    <section id="plans" class="page" hidden>
+      <div class="planbar">
+        <div id="views" class="seg"></div>
+        <div class="actions">
+          <button id="files" class="ghost"><span data-icon="folder"></span>导入导出</button>
+          <button id="new" class="primary"><span data-icon="plus"></span>新建计划</button>
+        </div>
+      </div>
+      <section class="panel" id="list">
+        <div class="panel-head"><h2 id="listLabel">全部计划</h2><span id="amount"></span><div class="actions">
+          <button class="ghost" id="filters"><span data-icon="filter"></span>筛选</button>
+          <button class="ghost" id="sort"><span data-icon="sort"></span>排序</button>
+        </div></div>
+        <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="搜索学习计划、分类或 #编号" maxlength="120" aria-label="搜索计划"><kbd>/</kbd></label>
+        <div id="chips" hidden></div>
+        <div class="table-header"><span>学习任务</span><span>优先级</span><span>截止日期</span><span>操作</span></div>
+        <div id="rows"></div><footer id="paging"></footer>
+      </section>
+    </section>
+  </main>
+</div>
+<button id="chatShade" aria-label="收起助手" hidden></button>
+<aside id="chat" class="panel" aria-label="AI 自习助手" hidden></aside>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" hidden></div>
 </body>
 </html>

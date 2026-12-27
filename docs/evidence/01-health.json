@@ -1,8 +1,9 @@
 {
   "request": "GET /api/health",
-  "status": 200,
-  "body": {
-    "service": "shixu",
-    "status": "ok"
+  "http": 200,
+  "response": {
+    "service": "hi-study",
+    "status": "ok",
+    "database": "ok"
   }
 }

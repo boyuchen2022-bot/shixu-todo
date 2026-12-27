@@ -1,0 +1,86 @@
+
+.hi-floor {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 920 / 696;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  overflow: hidden;
+  background: #edeae5;
+  border-radius: inherit;
+}
+.hi-floor > .hf-plan,
+.hi-floor > .hf-chair > svg {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hi-floor .hf-label, .hi-floor .hf-number {
+  font-family: "Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif;
+  text-anchor: middle;
+}
+.hi-floor .hf-label {
+  fill: #584e43;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  stroke: #f4eadb;
+  stroke-opacity: .83;
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+.hi-floor .hf-number {
+  fill: #403934;
+  font: bold 21px Arial,sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.hi-floor > button.hf-chair {
+  all: unset;
+  display: block;
+  box-sizing: border-box;
+  position: absolute;
+  width: 8.695652%;
+  height: 14.367816%;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 38%;
+  transition: transform .16s ease, opacity .2s;
+}
+.hi-floor > .hf-chair.hf-inverted { transform-origin: 50% 62%; }
+.hi-floor > .hf-chair.hf-dim { opacity: .32; }
+.hi-floor > .hf-chair .hf-ring { opacity: 0; }
+.hi-floor > .hf-chair .hf-tag { fill: #fffbf3; fill-opacity: .95; }
+.hi-floor > .hf-chair[aria-pressed="true"],
+.hi-floor > .hf-chair:focus-visible { z-index: 2; opacity: 1; }
+.hi-floor > .hf-chair[aria-pressed="true"] .hf-ring,
+.hi-floor > .hf-chair:focus-visible .hf-ring { opacity: 1; }
+.hi-floor > .hf-chair[aria-pressed="true"] .hf-tag { fill: #7853df; fill-opacity: 1; }
+.hi-floor > .hf-chair[aria-pressed="true"] .hf-number { fill: #fff; }
+@media (hover:hover) {
+  .hi-floor > button.hf-chair:hover {
+    opacity: 1; z-index: 3;
+    transform: scale(1.08);
+  }
+  .hi-floor .hf-chair:hover .hf-ring { opacity: .75; }
+}
+.hi-floor > button.hf-chair:active { transform: scale(.97); }
+@media (prefers-reduced-motion:reduce) {
+  .hi-floor > button.hf-chair { transition: none; }
+}
+
+
+.hi-floor { container: room-plan / inline-size; }
+@container room-plan (max-width: 580px) {
+  .hi-floor .hf-number { font-size: 23px; }
+  .hi-floor .hf-label { font-size: 24px; }
+}
+@container room-plan (max-width: 430px) {
+  .hi-floor .hf-number { font-size: 25px; }
+  .hi-floor .hf-label { font-size: 25px; }
+}

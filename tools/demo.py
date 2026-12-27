@@ -18,7 +18,7 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
 load_dotenv(ROOT / ".env")
-BASE = "http://127.0.0.1:8126"
+BASE = "http://127.0.0.1:8136"
 LOCAL = build_opener(ProxyHandler({}))
 STATE = ROOT / "data"
 STATE.mkdir(exist_ok=True)
@@ -35,7 +35,7 @@ def fetch(url):
 
 def healthy():
     answer = fetch(BASE + "/api/health")
-    return answer.get("service") == "shixu" and answer.get("database") == "ok"
+    return answer.get("service") == "hi-study" and answer.get("database") == "ok"
 
 
 def start(*argv, **kwargs):
@@ -52,12 +52,12 @@ def start_ai():
         return
     if fetch("http://127.0.0.1:11434/api/version").get("version"):
         return
-    portable = os.getenv("SHIXU_OLLAMA_HOME")
+    portable = os.getenv("HISTUDY_OLLAMA_HOME")
     if portable:
         home = Path(portable).resolve()
         exe = home / "ollama" / "ollama.exe"
         if not exe.is_file():
-            raise SystemExit("未找到指定的 Ollama，请检查 SHIXU_OLLAMA_HOME。")
+            raise SystemExit("未找到指定的 Ollama，请检查 HISTUDY_OLLAMA_HOME。")
         profile = home / "ollama" / "local-profile"
         profile.mkdir(exist_ok=True)
         env = dict(
@@ -85,7 +85,7 @@ def start_ai():
 
 def tunnel():
     if not healthy():
-        raise SystemExit("待办服务检查失败，未公开端口。")
+        raise SystemExit("自习室服务检查失败，未公开端口。")
     if not shutil.which("ssh"):
         raise SystemExit("需要 OpenSSH 客户端才能使用公网演示。")
     process = start(
@@ -110,7 +110,7 @@ def tunnel():
         "-o",
         "UserKnownHostsFile=data/tunnel_hosts",
         "-R",
-        "80:127.0.0.1:8126",
+        "80:127.0.0.1:8136",
         "nokey@localhost.run",
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -137,7 +137,7 @@ def tunnel():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="运行拾序工作台")
+    parser = argparse.ArgumentParser(description="运行 Hi 自习室预约服务")
     parser.add_argument(
         "--public",
         action="store_true",
@@ -157,7 +157,7 @@ def main():
             "--host",
             "127.0.0.1",
             "--port",
-            "8126",
+            "8136",
             "--no-proxy-headers",
             "--no-access-log",
             "--limit-concurrency",
@@ -182,7 +182,7 @@ def main():
         if public and public.poll() is not None:
             raise SystemExit("隧道已断开，请检查网络后重新启动。")
         if not healthy():
-            raise SystemExit("待办服务已停止。")
+            raise SystemExit("自习室服务已停止。")
 
 
 if __name__ == "__main__":

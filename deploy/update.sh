@@ -2,15 +2,15 @@
 # Linux only. Run from a dedicated, trusted clone after the initial manual deployment.
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
-: "${SHIXU_TRUSTED_REMOTE:?Set SHIXU_TRUSTED_REMOTE to the approved repository URL}"
+: "${HISTUDY_TRUSTED_REMOTE:?Set HISTUDY_TRUSTED_REMOTE to the approved repository URL}"
 export GIT_TERMINAL_PROMPT=0
-exec 9>"$(git rev-parse --git-path shixu-update.lock)"
+exec 9>"$(git rev-parse --git-path hi-study-update.lock)"
 flock -n 9 || exit 0
 
-fail() { echo "shixu: $*" >&2; exit 1; }
-compose() { docker compose -p shixu -f deploy/compose.yaml "$@"; }
+fail() { echo "hi-study: $*" >&2; exit 1; }
+compose() { docker compose -p hi-study -f deploy/compose.yaml "$@"; }
 healthy() {
-    curl --noproxy '*' -fsS --max-time 3 http://127.0.0.1:8126/api/health |
+    curl --noproxy '*' -fsS --max-time 3 http://127.0.0.1:8136/api/health |
         python3 -c 'import json, sys; r=json.load(sys.stdin); sys.exit(any(r.get(k) != "ok" for k in ("status", "database")))'
 }
 wait_healthy() {
@@ -22,7 +22,7 @@ wait_healthy() {
 }
 clean_main() {
     [[ "$(git branch --show-current)" == main ]] || fail "expected branch main"
-    [[ "$(git remote get-url origin)" == "$SHIXU_TRUSTED_REMOTE" ]] || fail "untrusted origin"
+    [[ "$(git remote get-url origin)" == "$HISTUDY_TRUSTED_REMOTE" ]] || fail "untrusted origin"
     local changes
     changes=$(git status --porcelain --untracked-files=normal)
     [[ -z "$changes" ]] || fail "working tree has local changes"
@@ -45,12 +45,12 @@ finish() {
     local status=$?
     trap - EXIT
     if (( swapped )); then
-        echo "shixu: restoring the previous image" >&2
-        if docker image tag "$previous" shixu-todo:current &&
+        echo "hi-study: restoring the previous image" >&2
+        if docker image tag "$previous" hi-study:current &&
            compose up -d --no-build --no-deps --force-recreate web && wait_healthy; then
-            echo "shixu: previous service restored" >&2
+            echo "hi-study: previous service restored" >&2
         else
-            echo "shixu: ROLLBACK FAILED, check container logs immediately" >&2
+            echo "hi-study: ROLLBACK FAILED, check container logs immediately" >&2
         fi
         status=1
     fi
@@ -63,19 +63,19 @@ trap 'exit 130' INT TERM HUP
 # The build context contains the candidate commit only. No live data or secrets in tests.
 git archive "$next" -- todo tests requirements.txt requirements-dev.txt deploy/Dockerfile .dockerignore |
     tar -xf - -C "$stage"
-docker build --target checks -t shixu-todo:checks -f "$stage/deploy/Dockerfile" "$stage"
-docker run --rm --network none shixu-todo:checks
-docker build --target runtime -t shixu-todo:candidate -f "$stage/deploy/Dockerfile" "$stage"
+docker build --target checks -t hi-study:checks -f "$stage/deploy/Dockerfile" "$stage"
+docker run --rm --network none hi-study:checks
+docker build --target runtime -t hi-study:candidate -f "$stage/deploy/Dockerfile" "$stage"
 
 clean_main
 [[ "$(git rev-parse HEAD)" == "$old" && "$(compose ps -q web)" == "$running" ]] || fail "baseline changed"
-docker image tag "$previous" shixu-todo:previous
+docker image tag "$previous" hi-study:previous
 swapped=1
-docker image tag shixu-todo:candidate shixu-todo:current
+docker image tag hi-study:candidate hi-study:current
 compose up -d --no-build --no-deps --force-recreate web
 wait_healthy || fail "new service failed its HTTP health check"
 clean_main
 [[ "$(git rev-parse HEAD)" == "$old" ]] || fail "checkout changed"
 git merge --ff-only --no-overwrite-ignore "$next"
 swapped=0
-echo "shixu: deployed $next"
+echo "hi-study: deployed $next"

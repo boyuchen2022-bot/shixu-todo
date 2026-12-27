@@ -1,7 +1,7 @@
-name: shixu
+name: hi-study
 services:
   web:
-    image: shixu-todo:current
+    image: hi-study:current
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -14,7 +14,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "127.0.0.1:8126:8000"
+      - "127.0.0.1:8136:8000"
     volumes:
       - todo-data:/app/data
     restart: unless-stopped

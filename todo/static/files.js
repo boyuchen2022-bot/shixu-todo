@@ -19,11 +19,11 @@ ui.files = (() => {
   function show() {
     modal('导入导出',`
       ${can('todo:import') ? `<section class="transfer">
-        <h3>${icon('upload')}导入待办</h3>
+        <h3>${icon('upload')}导入学习计划</h3>
         <p class="note">选择 UTF-8 编码的 CSV 或 JSON 文件，最大 1 MB、每次最多 500 条。导入后将追加到现有清单。</p>
         <label class="file-input">
           <span>选择文件</span><span id="importName">尚未选择文件</span>
-          <input id="importFile" type="file" accept=".csv,.json" aria-label="选择待办文件">
+          <input id="importFile" type="file" accept=".csv,.json" aria-label="选择学习计划文件">
         </label>
         <div class="actions">
           <button id="template" type="button">下载 CSV 模板</button>
@@ -31,8 +31,8 @@ ui.files = (() => {
         </div>
       </section>`:''}
       ${can('todo:export') ? `<section class="transfer">
-        <h3>${icon('download')}导出待办</h3>
-        <p class="note">导出当前账号的全部待办，包括已完成的记录。</p>
+        <h3>${icon('download')}导出学习计划</h3>
+        <p class="note">导出当前账号的全部学习计划，包括已完成的记录。</p>
         <div class="pair">
           <button class="ghost" type="button" data-export="csv">${icon('file')}导出 CSV</button>
           <button class="ghost" type="button" data-export="json">${icon('file')}导出 JSON</button>
@@ -42,7 +42,7 @@ ui.files = (() => {
     if ($('#importFile')) {
       $('#template').onclick = () => {
         const csv = '\uFEFFtitle,description,priority,due_date,completed,category\r\n整理笔记,复习本周课程,medium,'+today()+',false,学习\r\n';
-        download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'拾序_导入模板.csv');
+        download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'Hi自习室_导入模板.csv');
       };
       $('#importFile').onchange = event => {
         $('#importNow').disabled = !event.target.files.length;
@@ -60,13 +60,13 @@ ui.files = (() => {
         ui.order = 'new';
         changeView('all');
         await reload();
-        toast(`成功导入 ${result.count} 条待办`);
+        toast(`成功导入 ${result.count} 条学习计划`);
       });
     }
     document.querySelectorAll('[data-export]').forEach(b => b.onclick = () => run(b, async () => {
       const format = b.dataset.export;
       const blob = await request('/export?format='+format,{file:true});
-      download(blob,`拾序待办_${today()}.${format}`);
+      download(blob,`Hi自习室学习计划_${today()}.${format}`);
       $('.form-error').hidden = true;
     }));
   }

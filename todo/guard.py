@@ -7,7 +7,7 @@ from time import monotonic
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse
 
-LIMITS = {"/api/auth/register": 10, "/api/auth/login": 30, "/api/chat": 20}
+LIMITS = {"/api/auth/register": 10, "/api/auth/login": 30, "/api/chat": 20, "/api/study-chat": 20}
 
 
 class Guard:
@@ -60,7 +60,7 @@ class Guard:
                 {"detail": "请求频繁，请稍后重试"}, 429, headers={"Retry-After": "60"}
             )
             return await response(scope, receive, safe_send)
-        limit = 1114112 if path.rstrip("/") in ("/api/import", "/api/chat") else 32768
+        limit = 1114112 if path.rstrip("/") in ("/api/import", "/api/chat", "/api/study-chat") else 32768
         size = Headers(scope=scope).get("content-length", "0")
         body = bytearray()
         if size.isdigit() and len(size) < 12 and int(size) <= limit:

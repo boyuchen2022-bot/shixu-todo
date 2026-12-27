@@ -149,55 +149,17 @@ function changeView(view, due='') {
 }
 
 const views = {
-  all: ['全部待办','list',() => true],
-  today: ['今日待办','sun',t => !t.completed && t.due_date === today()],
+  all: ['全部计划','list',() => true],
+  today: ['今日计划','sun',t => !t.completed && t.due_date === today()],
   high: ['高优先级','flag',t => !t.completed && t.priority==='high'],
   done: ['已完成','done',t => t.completed],
   pending: ['未完成','clock',t => !t.completed],
   late: ['已逾期','date',t => !t.completed && t.due_date && t.due_date < today()],
 };
 function renderOverview() {
-  const counts = Object.fromEntries(Object.entries(views).map(([name,[,,matches]]) =>
-    [name,ui.todos.filter(matches).length]));
-  $('#today').textContent = new Date().toLocaleDateString('zh-CN',
-    {year:'numeric',month:'long',day:'numeric',weekday:'long'}).replace('星期','　星期');
-  $('#views').innerHTML = ['all','today','high','done'].map(key => `
-    <button data-view="${key}" aria-current="${ui.view === key}">
-      ${icon(views[key][1])}${views[key][0]}<small>${counts[key]}</small>
-    </button>`).join('');
-  $('#metrics').innerHTML = ['all','pending','done','late'].map((key,i) => `
-    <button class="metric ${key}" data-view="${key}" aria-pressed="${ui.view===key}">
-      <span class="metric-icon">${icon(['clipboard','clock','done','date'][i])}</span>
-      <span><span>${i===0?'待办总数':views[key][0]}</span>
-      <b>${counts[key]}</b></span>
-    </button>`).join('');
+  $('#views').innerHTML = ['all','pending','done','today'].map(k => `<button data-view="${k}" aria-pressed="${ui.view===k}">${views[k][0]} <small>${ui.todos.filter(views[k][2]).length}</small></button>`).join('');
   document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => changeView(b.dataset.view));
 }
-
-function renderCalendar() {
-  const year = ui.month.getFullYear(), month = ui.month.getMonth();
-  const start = (new Date(year, month, 1).getDay()+6)%7;
-  const length = new Date(year, month+1, 0).getDate();
-  const pending = new Set(ui.todos.filter(t => !t.completed).map(t => t.due_date));
-  let html = `<div class="month"><strong>${year} 年 ${month+1} 月</strong>
-    <button class="icon" aria-label="上个月" data-offset="-1">${icon('left')}</button>
-    <button class="icon" aria-label="下个月" data-offset="1">${icon('right')}</button></div>
-    <div class="dates">${[...'一二三四五六日'].map(d => `<span>${d}</span>`).join('')}
-    ${'<span></span>'.repeat(start)}`;
-  for (let day=1; day<=length; day++) {
-    const date = isoDay(new Date(year, month, day));
-    html += `<button data-day="${date}" class="${date===today()?'today ':''}${pending.has(date)?'has-item':''}"
-      title="截止于 ${date}" aria-pressed="${ui.due===date}">${day}</button>`;
-  }
-  $('#calendar').innerHTML = html + '</div>';
-  document.querySelectorAll('[data-offset]').forEach(b => b.onclick = () => {
-    ui.month = new Date(year, month + Number(b.dataset.offset), 1);
-    renderCalendar();
-  });
-  document.querySelectorAll('[data-day]').forEach(b => b.onclick = () =>
-    changeView('all', ui.due === b.dataset.day ? '' : b.dataset.day));
-}
-
 const orderLabels = {new:'最新添加', date:'截止日期从早到晚', priority:'优先级从高到低', oldest:'最早添加'};
 const sorters = {
   new:(a,b)=>b.id-a.id, oldest:(a,b)=>a.id-b.id,
@@ -223,7 +185,7 @@ function row(t) {
     `${Number(due.slice(5,7))} 月 ${Number(due.slice(8))} 日` : due;
   return `<article class="row ${t.completed?'finished':''}" data-id="${Number(t.id)}">
     <div class="task">
-      <input type="checkbox" aria-label="完成待办 #${Number(t.id)}" ${t.completed?'checked':''} ${can('todo:update')?'':'disabled'}>
+      <input type="checkbox" aria-label="完成计划 #${Number(t.id)}" ${t.completed?'checked':''} ${can('todo:update')?'':'disabled'}>
       <button class="item-detail" title="${escapeHTML(t.title)}">
         <strong>${escapeHTML(t.title)}</strong>
         <span><em>${escapeHTML(t.category)}</em><small>#${Number(t.id)}</small></span>
@@ -232,17 +194,13 @@ function row(t) {
     <span class="priority ${t.priority in priorities?t.priority:'low'}">${icon('flag')}${priorities[t.priority]}</span>
     <span class="deadline ${late?'overdue':''}" title="${escapeHTML(due)}">${due?icon('date'):''}${escapeHTML(date)}</span>
     <div class="item-actions">
-      <button class="icon edit" title="${can('todo:update')?'编辑':'查看'}待办" aria-label="${can('todo:update')?'编辑':'查看'}待办 #${Number(t.id)}">${icon(can('todo:update')?'edit':'eye')}</button>
-      ${can('todo:delete') ? `<button class="icon remove" title="删除待办" aria-label="删除待办 #${Number(t.id)}">${icon('delete')}</button>`:''}
+      <button class="icon edit" title="${can('todo:update')?'编辑':'查看'}计划" aria-label="${can('todo:update')?'编辑':'查看'}计划 #${Number(t.id)}">${icon(can('todo:update')?'edit':'eye')}</button>
+      ${can('todo:delete') ? `<button class="icon remove" title="删除计划" aria-label="删除计划 #${Number(t.id)}">${icon('delete')}</button>`:''}
     </div>
   </article>`;
 }
 
-function pageSize() {
-  if (window.innerWidth < 1120) return 8;
-  const height = parseFloat(getComputedStyle($('#rows')).getPropertyValue('--row-height'));
-  return Math.max(3, Math.floor(($('#rows').clientHeight+0.5) / height));
-}
+function pageSize(){return 8}
 
 function renderList() {
   const data = filtered();
@@ -266,11 +224,11 @@ function renderList() {
   const empty = ui.todos.length===0 && ui.view==='all' && !$('#search').value && $('#chips').hidden;
   $('#rows').innerHTML = data.slice(start,start+size).map(row).join('') || `
     <div class="empty">
-      ${icon(empty?'clipboard':'search')}<h3>${!can('todo:read')?'当前角色没有查看权限':empty?'清单还是空的':'没有匹配的待办'}</h3>
-      ${can('todo:read') && (!empty || can('todo:create'))?`<button class="ghost" id="emptyAction">${empty?'添加第一条待办':'查看全部待办'}</button>`:''}
+      ${icon(empty?'clipboard':'search')}<h3>${!can('todo:read')?'当前角色没有查看权限':empty?'清单还是空的':'没有匹配的计划'}</h3>
+      ${can('todo:read') && (!empty || can('todo:create'))?`<button class="ghost" id="emptyAction">${empty?'添加第一条计划':'查看全部计划'}</button>`:''}
     </div>`;
   if ($('#emptyAction')) $('#emptyAction').onclick = () => empty ? edit() : changeView('all');
-  $('#paging').innerHTML = `<span>共 ${data.length} 条待办</span>
+  $('#paging').innerHTML = `<span>共 ${data.length} 条计划</span>
     <button class="icon" aria-label="上一页" ${ui.page===1?'disabled':''}>${icon('left')}</button>
     <span>${ui.page} / ${pages}</span>
     <button class="icon" aria-label="下一页" ${ui.page===pages?'disabled':''}>${icon('right')}</button>`;
@@ -283,7 +241,7 @@ function renderList() {
 
 function render() {
   renderOverview();
-  renderCalendar();
+
   renderList();
 }
 let revision = 0;
@@ -298,7 +256,7 @@ function categories() {
   return Array.from(new Set(ui.todos.map(t => t.category).filter(Boolean)));
 }
 function openFilters() {
-  modal('筛选待办', `
+  modal('筛选计划', `
     <label>优先级<select name="priority">${options({'':'全部优先级',...priorities},ui.priority)}</select></label>
     <label>分类<select name="category">${options(Object.fromEntries(['',...categories()].map(c => [c,c||'全部分类'])),ui.category)}</select></label>
     <label>截止日期<input type="date" name="due" value="${escapeHTML(ui.due)}"></label>`, data => {
@@ -308,13 +266,13 @@ function openFilters() {
 }
 function edit(t) {
   const readonly = t && !can('todo:update');
-  const cats = new Set(['个人','学习','工作',...categories()]);
-  modal(t ? (readonly?'待办详情':'编辑待办')+' #'+t.id : '新建待办', `
+  const cats = new Set(['自习','阅读','备考',...categories()]);
+  modal(t ? (readonly?'计划详情':'编辑计划')+' #'+t.id : '新建计划', `
     <fieldset ${readonly?'disabled':''}>
       <label>标题<input name="title" maxlength="120" required autofocus placeholder="接下来要做什么？" value="${escapeHTML(t?.title)}"></label>
       <label>描述<textarea name="description" rows="3" maxlength="2000" placeholder="添加任务细节（可选）">${escapeHTML(t?.description)}</textarea></label>
       <div class="pair">
-        <label>分类<input name="category" list="categories" maxlength="24" value="${escapeHTML(t?.category || '个人')}"></label>
+        <label>分类<input name="category" list="categories" maxlength="24" value="${escapeHTML(t?.category || '自习')}"></label>
         <datalist id="categories">${[...cats].map(c=>`<option value="${escapeHTML(c)}"></option>`).join('')}</datalist>
         <label>优先级<select name="priority">${options(priorities,t?.priority || 'medium')}</select></label>
       </div>
@@ -323,8 +281,8 @@ function edit(t) {
     </fieldset>`, readonly?null: async data => {
       const body = Object.fromEntries(data);
       body.title = body.title.trim();
-      if (!body.title) throw new Error('请填写待办标题');
-      body.category = body.category.trim() || '个人';
+      if (!body.title) throw new Error('请填写计划标题');
+      body.category = body.category.trim() || '自习';
       body.due_date ||= null;
       if (t) body.completed = data.has('completed');
       await request(t?'/todos/'+t.id:'/todos', {method:t?'PATCH':'POST', data:body});
@@ -334,36 +292,22 @@ function edit(t) {
         changeView('all');
       }
       await reload();
-      toast(t?'已保存修改':'已新建待办');
-    },t?'保存修改':'创建待办');
+      toast(t?'已保存修改':'已新建计划');
+    },t?'保存修改':'创建计划');
 }
 
 function removeTask(t) {
-  modal('删除待办', `<p class="message">确定要删除「${escapeHTML(t.title)}」吗？删除后无法恢复。</p>`, async () => {
+  modal('删除计划', `<p class="message">确定要删除「${escapeHTML(t.title)}」吗？删除后无法恢复。</p>`, async () => {
     await request('/todos/'+t.id, {method:'DELETE'});
     $('#modal').close();
     await reload();
-    toast('已删除待办');
+    toast('已删除计划');
   },'确认删除','danger');
 }
 
 function closeMenu() {
   $('#workspace').classList.remove('menu-open');
   $('#shade').hidden = true;
-}
-async function enterWorkspace() {
-  ui.month = new Date();
-  ui.order = 'new';
-  ui.todos = [];
-  $('#new').hidden = !can('todo:create');
-  ui.auth?.showUser();
-  ui.files?.setup();
-  $('#tools').hidden = $('#files').hidden && $('#members').hidden;
-  ui.chat?.setup();
-  $('#gate').hidden = true;
-  $('#workspace').hidden = false;
-  changeView('all');
-  await run($('#refresh'), reload);
 }
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-icon]').forEach(e => e.innerHTML = icon(e.dataset.icon));
@@ -373,23 +317,15 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   $('#closeNav').onclick = $('#shade').onclick = closeMenu;
   $('#new').onclick = () => edit();
-  $('#refresh').onclick = () => run($('#refresh'), async () => {
-    await ui.auth?.refresh();
-    await reload();
-    toast('清单已刷新');
-  });
   $('#filters').onclick = openFilters;
   $('#sort').onclick = () => modal('排序方式',
-    `<label>待办排序<select name="order">${options(orderLabels,ui.order)}</select></label>`,
+    `<label>计划排序<select name="order">${options(orderLabels,ui.order)}</select></label>`,
     data => {
       ui.order = data.get('order');
       ui.page = 1;
       renderList();
     },'应用排序');
   $('#search').oninput = () => {ui.page=1;renderList()};
-  new ResizeObserver(() => {
-    if (!$('#workspace').hidden && ui.size!==pageSize()) renderList();
-  }).observe($('#rows'));
   $('#rows').addEventListener('click', event => {
     const article = event.target.closest('.row');
     if (!article) return;
@@ -417,11 +353,10 @@ document.addEventListener('DOMContentLoaded', () => {
       closeMenu();
       ui.chat?.close();
     }
-    if (event.key==='/' && !event.target.closest('input,select,textarea')) {
+    if (event.key==='/' && !$('#plans').hidden && !event.target.closest('input,select,textarea')) {
       event.preventDefault();
       $('#search').focus();
     }
   });
-  if (ui.auth) ui.auth.init();
-  else enterWorkspace();
+  startStudy();
 });

@@ -1,49 +1,221 @@
-[
-  {
-    "method": "POST /api/import",
-    "code": 200,
-    "body": {
-      "count": 2
-    }
-  },
-  {
-    "method": "GET /api/export?format=csv",
-    "filename": "拾序待办_2026-12-27.csv",
-    "bytes": 726
-  },
-  {
-    "method": "GET /api/export?format=json",
-    "filename": "拾序待办_2026-12-27.json",
-    "bytes": 1254
-  },
-  {
-    "method": "POST /api/chat",
-    "message": "分析附件",
-    "status": 200,
-    "response": {
-      "action": "analyze",
-      "provider": "ollama",
-      "model": "qwen2.5:1.5b",
-      "reply": "附件包含以下任务需求和补充信息：\n1. 项目需求清单整理\n2. 接口调用示例补充\n3. 系统操作演示录制\n这些任务需要详细分析和整理，以便更好地理解和执行。",
-      "todos": [],
-      "needs_confirmation": false
+{
+  "project": "Hi 自习室",
+  "scenario": "Ollama 附件分析与确认导入、无效批次拦截、CSV 和 JSON 跨账号往返",
+  "checked_at": "2026-12-27T07:15:02+00:00",
+  "method": "FastAPI TestClient + 临时 SQLite，使用独立只读连接查询提交结果。",
+  "actors": "甲、乙、丙均为临时会员，管理员仅在临时库中初始化。身份信息已移除。",
+  "events": [
+    {
+      "actor": "甲",
+      "request": "POST /api/study-chat",
+      "input": {
+        "provider": "ollama",
+        "message": "分析学习计划，分别列出两项任务"
+      },
+      "attachment": {
+        "name": "plan.txt",
+        "text": "- 听力练习\n- 阅读训练"
+      },
+      "http": 200,
+      "ollama": [
+        {
+          "request": "POST /api/chat",
+          "http": 200,
+          "model": "qwen2.5:1.5b",
+          "created_at": "2026-12-27T07:14:59.0827265Z",
+          "done": true,
+          "eval_count": 36,
+          "duration_ms": 1824,
+          "plan": {
+            "action": "analyze",
+            "reply": "学习计划如下：\n1. 听力练习\n2. 阅读训练"
+          }
+        }
+      ],
+      "response": {
+        "action": "analyze",
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "reply": "学习计划如下：\n1. 听力练习\n2. 阅读训练",
+        "todos": []
+      },
+      "sqlite": {
+        "sql": "SELECT id,owner_id,title,due_date,priority,completed FROM todos ORDER BY id",
+        "rows": []
+      }
     },
-    "rowsBefore": 9,
-    "rowsAfter": 9,
-    "newRows": []
-  },
-  {
-    "method": "POST /api/chat",
-    "message": "提取任务并批量导入",
-    "status": 200,
-    "response": {
-      "action": "import",
-      "provider": "ollama",
-      "model": "qwen2.5:1.5b",
-      "reply": "识别到 3 条待办，请核对后确认导入。",
-      "todos": [
+    {
+      "actor": "甲",
+      "request": "POST /api/study-chat",
+      "input": {
+        "provider": "ollama",
+        "message": "提取学习计划并导入"
+      },
+      "attachment": {
+        "name": "plan.txt",
+        "text": "- 听力练习\n- 阅读训练"
+      },
+      "http": 200,
+      "ollama": [
         {
-          "title": "整理项目需求清单",
+          "request": "POST /api/chat",
+          "http": 200,
+          "model": "qwen2.5:1.5b",
+          "created_at": "2026-12-27T07:15:02.2466694Z",
+          "done": true,
+          "eval_count": 41,
+          "duration_ms": 2891,
+          "plan": {
+            "action": "import",
+            "items": [
+              {
+                "title": "听力练习"
+              },
+              {
+                "title": "阅读训练"
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "action": "import",
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "reply": "识别到 2 条学习任务，请核对后确认导入。",
+        "todos": [
+          {
+            "title": "听力练习",
+            "description": "",
+            "priority": "medium",
+            "due_date": null,
+            "completed": false,
+            "category": "个人"
+          },
+          {
+            "title": "阅读训练",
+            "description": "",
+            "priority": "medium",
+            "due_date": null,
+            "completed": false,
+            "category": "个人"
+          }
+        ],
+        "confirm_label": "确认导入"
+      },
+      "sqlite": {
+        "sql": "SELECT id,owner_id,title,due_date,priority,completed FROM todos ORDER BY id",
+        "rows": []
+      }
+    },
+    {
+      "actor": "甲",
+      "request": "POST /api/study-chat",
+      "input": {
+        "provider": "ollama",
+        "message": "确认"
+      },
+      "http": 200,
+      "response": {
+        "action": "import",
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "reply": "已添加 2 条学习任务。",
+        "todos": [
+          {
+            "id": 3,
+            "title": "听力练习",
+            "description": "",
+            "priority": "medium",
+            "category": "个人",
+            "due_date": null,
+            "completed": false,
+            "created_at": "2026-12-27T07:15:02.270755+00:00",
+            "updated_at": "2026-12-27T07:15:02.270755+00:00"
+          },
+          {
+            "id": 4,
+            "title": "阅读训练",
+            "description": "",
+            "priority": "medium",
+            "category": "个人",
+            "due_date": null,
+            "completed": false,
+            "created_at": "2026-12-27T07:15:02.270755+00:00",
+            "updated_at": "2026-12-27T07:15:02.270755+00:00"
+          }
+        ]
+      },
+      "sqlite": {
+        "sql": "SELECT id,owner_id,title,due_date,priority,completed FROM todos ORDER BY id",
+        "rows": [
+          {
+            "id": 3,
+            "owner_id": 2,
+            "title": "听力练习",
+            "due_date": null,
+            "priority": "medium",
+            "completed": 0
+          },
+          {
+            "id": 4,
+            "owner_id": 2,
+            "title": "阅读训练",
+            "due_date": null,
+            "priority": "medium",
+            "completed": 0
+          }
+        ]
+      }
+    },
+    {
+      "actor": "甲",
+      "request": "POST /api/import",
+      "attachment": {
+        "name": "invalid.csv",
+        "text": "标题,优先级\n课程笔记,中\n错题,错误值"
+      },
+      "http": 422,
+      "response": {
+        "detail": "第 2 条待办的标题或字段无效"
+      },
+      "sqlite": {
+        "sql": "SELECT id,owner_id,title,due_date,priority,completed FROM todos ORDER BY id",
+        "rows": [
+          {
+            "id": 3,
+            "owner_id": 2,
+            "title": "听力练习",
+            "due_date": null,
+            "priority": "medium",
+            "completed": 0
+          },
+          {
+            "id": 4,
+            "owner_id": 2,
+            "title": "阅读训练",
+            "due_date": null,
+            "priority": "medium",
+            "completed": 0
+          }
+        ]
+      }
+    },
+    {
+      "actor": "甲",
+      "request": "GET /api/export?format=csv",
+      "http": 200,
+      "content_type": "text/csv; charset=utf-8",
+      "response": "\"title\",\"description\",\"priority\",\"due_date\",\"completed\",\"category\"\r\n\"阅读训练\",\"\",\"medium\",\"\",\"False\",\"个人\"\r\n\"听力练习\",\"\",\"medium\",\"\",\"False\",\"个人\"\r\n"
+    },
+    {
+      "actor": "甲",
+      "request": "GET /api/export?format=json",
+      "http": 200,
+      "content_type": "application/json",
+      "response": [
+        {
+          "title": "阅读训练",
           "description": "",
           "priority": "medium",
           "due_date": null,
@@ -51,92 +223,188 @@
           "category": "个人"
         },
         {
-          "title": "补充接口调用示例",
-          "description": "",
-          "priority": "medium",
-          "due_date": null,
-          "completed": false,
-          "category": "个人"
-        },
-        {
-          "title": "录制系统操作演示",
+          "title": "听力练习",
           "description": "",
           "priority": "medium",
           "due_date": null,
           "completed": false,
           "category": "个人"
         }
-      ],
-      "needs_confirmation": true
-    },
-    "rowsBefore": 9,
-    "rowsAfter": 9,
-    "newRows": []
-  },
-  {
-    "method": "POST /api/chat",
-    "message": "确认",
-    "status": 200,
-    "response": {
-      "action": "import",
-      "provider": "ollama",
-      "model": "qwen2.5:1.5b",
-      "reply": "已添加 3 条待办。",
-      "todos": [
-        {
-          "id": 24,
-          "title": "整理项目需求清单",
-          "description": "",
-          "priority": "medium",
-          "category": "个人",
-          "due_date": null,
-          "completed": false,
-          "created_at": "2026-12-27T06:00:58.488923+00:00",
-          "updated_at": "2026-12-27T06:00:58.488923+00:00"
-        },
-        {
-          "id": 25,
-          "title": "补充接口调用示例",
-          "description": "",
-          "priority": "medium",
-          "category": "个人",
-          "due_date": null,
-          "completed": false,
-          "created_at": "2026-12-27T06:00:58.488923+00:00",
-          "updated_at": "2026-12-27T06:00:58.488923+00:00"
-        },
-        {
-          "id": 26,
-          "title": "录制系统操作演示",
-          "description": "",
-          "priority": "medium",
-          "category": "个人",
-          "due_date": null,
-          "completed": false,
-          "created_at": "2026-12-27T06:00:58.488923+00:00",
-          "updated_at": "2026-12-27T06:00:58.488923+00:00"
-        }
-      ],
-      "needs_confirmation": false
-    },
-    "rowsBefore": 9,
-    "rowsAfter": 12,
-    "newRows": [
-      [
-        26,
-        "录制系统操作演示",
-        0
-      ],
-      [
-        25,
-        "补充接口调用示例",
-        0
-      ],
-      [
-        24,
-        "整理项目需求清单",
-        0
       ]
-    ]
-  }
-]
+    },
+    {
+      "actor": "乙",
+      "request": "GET /api/todos",
+      "http": 200,
+      "response": []
+    },
+    {
+      "actor": "乙",
+      "request": "POST /api/import",
+      "attachment": {
+        "name": "todos.csv",
+        "text": "\"title\",\"description\",\"priority\",\"due_date\",\"completed\",\"category\"\r\n\"阅读训练\",\"\",\"medium\",\"\",\"False\",\"个人\"\r\n\"听力练习\",\"\",\"medium\",\"\",\"False\",\"个人\"\r\n"
+      },
+      "http": 200,
+      "response": {
+        "count": 2
+      },
+      "sqlite": {
+        "sql": "SELECT id,owner_id,title,due_date,priority,completed FROM todos ORDER BY id",
+        "rows": [
+          {
+            "id": 3,
+            "owner_id": 2,
+            "title": "听力练习",
+            "due_date": null,
+            "priority": "medium",
+            "completed": 0
+          },
+          {
+            "id": 4,
+            "owner_id": 2,
+            "title": "阅读训练",
+            "due_date": null,
+            "priority": "medium",
+            "completed": 0
+          },
+          {
+            "id": 5,
+            "owner_id": 3,
+            "title": "阅读训练",
+            "due_date": null,
+            "priority": "medium",
+            "completed": 0
+          },
+          {
+            "id": 6,
+            "owner_id": 3,
+            "title": "听力练习",
+            "due_date": null,
+            "priority": "medium",
+            "completed": 0
+          }
+        ]
+      }
+    },
+    {
+      "actor": "乙",
+      "request": "GET /api/export?format=json",
+      "http": 200,
+      "content_type": "application/json",
+      "response": [
+        {
+          "title": "听力练习",
+          "description": "",
+          "priority": "medium",
+          "due_date": null,
+          "completed": false,
+          "category": "个人"
+        },
+        {
+          "title": "阅读训练",
+          "description": "",
+          "priority": "medium",
+          "due_date": null,
+          "completed": false,
+          "category": "个人"
+        }
+      ]
+    },
+    {
+      "actor": "丙",
+      "request": "GET /api/todos",
+      "http": 200,
+      "response": []
+    },
+    {
+      "actor": "丙",
+      "request": "POST /api/import",
+      "attachment": {
+        "name": "todos.json",
+        "text": "[{\"title\":\"阅读训练\",\"description\":\"\",\"priority\":\"medium\",\"due_date\":null,\"completed\":false,\"category\":\"个人\"},{\"title\":\"听力练习\",\"description\":\"\",\"priority\":\"medium\",\"due_date\":null,\"completed\":false,\"category\":\"个人\"}]"
+      },
+      "http": 200,
+      "response": {
+        "count": 2
+      },
+      "sqlite": {
+        "sql": "SELECT id,owner_id,title,due_date,priority,completed FROM todos ORDER BY id",
+        "rows": [
+          {
+            "id": 3,
+            "owner_id": 2,
+            "title": "听力练习",
+            "due_date": null,
+            "priority": "medium",
+            "completed": 0
+          },
+          {
+            "id": 4,
+            "owner_id": 2,
+            "title": "阅读训练",
+            "due_date": null,
+            "priority": "medium",
+            "completed": 0
+          },
+          {
+            "id": 5,
+            "owner_id": 3,
+            "title": "阅读训练",
+            "due_date": null,
+            "priority": "medium",
+            "completed": 0
+          },
+          {
+            "id": 6,
+            "owner_id": 3,
+            "title": "听力练习",
+            "due_date": null,
+            "priority": "medium",
+            "completed": 0
+          },
+          {
+            "id": 7,
+            "owner_id": 4,
+            "title": "阅读训练",
+            "due_date": null,
+            "priority": "medium",
+            "completed": 0
+          },
+          {
+            "id": 8,
+            "owner_id": 4,
+            "title": "听力练习",
+            "due_date": null,
+            "priority": "medium",
+            "completed": 0
+          }
+        ]
+      }
+    },
+    {
+      "actor": "丙",
+      "request": "GET /api/export?format=json",
+      "http": 200,
+      "content_type": "application/json",
+      "response": [
+        {
+          "title": "听力练习",
+          "description": "",
+          "priority": "medium",
+          "due_date": null,
+          "completed": false,
+          "category": "个人"
+        },
+        {
+          "title": "阅读训练",
+          "description": "",
+          "priority": "medium",
+          "due_date": null,
+          "completed": false,
+          "category": "个人"
+        }
+      ]
+    }
+  ]
+}

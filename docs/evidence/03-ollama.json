@@ -1,285 +1,573 @@
 {
-  "server": {
-    "version": "0.40.26"
-  },
-  "endpoint": "POST /api/chat",
-  "model": "qwen2.5:1.5b",
-  "model_list": {
-    "models": [
-      {
-        "name": "qwen2.5:1.5b",
+  "project": "Hi 自习室",
+  "scenario": "Ollama 查座、确认预约、冲突检查、取消与学习任务增删改查",
+  "checked_at": "2026-12-27T07:14:57+00:00",
+  "method": "FastAPI TestClient + 临时 SQLite，使用独立只读连接查询提交结果。",
+  "actors": "甲、乙、丙均为临时会员，管理员仅在临时库中初始化。身份信息已移除。",
+  "events": [
+    {
+      "actor": "甲",
+      "request": "GET /api/ai/status",
+      "http": 200,
+      "response": {
+        "default": "auto",
+        "providers": {
+          "cloud": {
+            "available": false,
+            "model": "disabled"
+          },
+          "ollama": {
+            "available": true,
+            "model": "qwen2.5:1.5b"
+          },
+          "rules": {
+            "available": true,
+            "model": "中文规则"
+          }
+        }
+      }
+    },
+    {
+      "actor": "甲",
+      "request": "POST /api/study-chat",
+      "input": {
+        "provider": "ollama",
+        "message": "明天14:00到16:00临窗区有空位吗"
+      },
+      "http": 200,
+      "ollama": [
+        {
+          "request": "POST /api/chat",
+          "http": 200,
+          "model": "qwen2.5:1.5b",
+          "created_at": "2026-12-27T07:14:48.0875615Z",
+          "done": true,
+          "eval_count": 8,
+          "duration_ms": 507,
+          "plan": {
+            "action": "查空位"
+          }
+        }
+      ],
+      "response": {
+        "action": "availability",
+        "provider": "ollama",
         "model": "qwen2.5:1.5b",
-        "modified_at": "2026-12-27T13:49:42.2829889+08:00",
-        "size": 986061892,
-        "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
-        "details": {
-          "parent_model": "",
-          "format": "gguf",
-          "family": "qwen2",
-          "families": [
-            "qwen2"
-          ],
-          "parameter_size": "1.5B",
-          "quantization_level": "Q4_K_M",
-          "context_length": 32768,
-          "embedding_length": 1536,
-          "runner": "ggml"
-        },
-        "capabilities": [
-          "completion",
-          "tools"
+        "todos": [],
+        "seats": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08"
+        ],
+        "date": "2026-12-28",
+        "start": "14:00",
+        "end": "16:00",
+        "reply": "2026-12-28 14:00–16:00，临窗区有 16 个空位。\nA-01、A-02、A-03、A-04、A-05、A-06、A-07、A-08 等"
+      }
+    },
+    {
+      "actor": "甲",
+      "request": "POST /api/study-chat",
+      "input": {
+        "provider": "ollama",
+        "message": "帮我预约明天14:00到16:00的 A-03"
+      },
+      "http": 200,
+      "ollama": [
+        {
+          "request": "POST /api/chat",
+          "http": 200,
+          "model": "qwen2.5:1.5b",
+          "created_at": "2026-12-27T07:14:48.7137519Z",
+          "done": true,
+          "eval_count": 6,
+          "duration_ms": 385,
+          "plan": {
+            "action": "预约"
+          }
+        }
+      ],
+      "response": {
+        "action": "book",
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "todos": [],
+        "seats": [
+          "A-03"
+        ],
+        "date": "2026-12-28",
+        "start": "14:00",
+        "end": "16:00",
+        "reply": "请确认预约信息\nA-03 · 临窗区\n2026-12-28 14:00–16:00",
+        "confirm_label": "确认预约"
+      },
+      "sqlite": {
+        "sql": "SELECT id,owner_id,code,date,start,end,status FROM bookings ORDER BY id",
+        "rows": []
+      }
+    },
+    {
+      "actor": "甲",
+      "request": "POST /api/study-chat",
+      "input": {
+        "provider": "ollama",
+        "message": "确认"
+      },
+      "http": 200,
+      "response": {
+        "action": "book",
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "todos": [],
+        "seats": [
+          "A-03"
+        ],
+        "date": "2026-12-28",
+        "start": "14:00",
+        "end": "16:00",
+        "reply": "预约成功\n#1 · A-03 · 2026-12-28 14:00–16:00 · 已预约",
+        "booking": {
+          "code": "A-03",
+          "date": "2026-12-28",
+          "start": "14:00",
+          "end": "16:00",
+          "status": "reserved",
+          "mine": true,
+          "id": 1,
+          "note": "",
+          "checked_at": null,
+          "left_at": null,
+          "duration": 0
+        }
+      },
+      "sqlite": {
+        "sql": "SELECT id,owner_id,code,date,start,end,status FROM bookings ORDER BY id",
+        "rows": [
+          {
+            "id": 1,
+            "owner_id": 2,
+            "code": "A-03",
+            "date": "2026-12-28",
+            "start": "14:00",
+            "end": "16:00",
+            "status": "reserved"
+          }
         ]
       }
-    ]
-  },
-  "cases": [
-    {
-      "request": {
-        "model": "qwen2.5:1.5b",
-        "stream": false,
-        "messages": [
-          {
-            "role": "system",
-            "content": "你负责待办任务管理。理解中文指令，输出 JSON，action 为 create（新增）、update（修改或完成）、query（查询）、delete（删除）之一，title 为待办标题。只输出 JSON。"
-          },
-          {
-            "role": "user",
-            "content": "新增任务：整理实习报告"
-          }
-        ],
-        "format": {
-          "type": "object",
-          "properties": {
-            "action": {
-              "type": "string",
-              "enum": [
-                "create",
-                "update",
-                "delete",
-                "query"
-              ]
-            },
-            "title": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "action",
-            "title"
-          ],
-          "additionalProperties": false
-        },
-        "options": {
-          "temperature": 0,
-          "num_predict": 100,
-          "num_ctx": 2048
-        }
-      },
-      "response": {
-        "model": "qwen2.5:1.5b",
-        "created_at": "2026-12-27T05:49:50.1697251Z",
-        "message": {
-          "role": "assistant",
-          "content": "{\n  \"action\": \"create\",\n  \"title\": \"整理实习报告\"\n}"
-        },
-        "done": true,
-        "done_reason": "stop",
-        "total_duration": 3778150300,
-        "load_duration": 2568165700,
-        "prompt_eval_count": 67,
-        "prompt_eval_cached_count": 0,
-        "prompt_eval_duration": 365554000,
-        "eval_count": 19,
-        "eval_duration": 824675000
-      },
-      "expected_action": "create",
-      "matched": true
     },
     {
-      "request": {
-        "model": "qwen2.5:1.5b",
-        "stream": false,
-        "messages": [
-          {
-            "role": "system",
-            "content": "你负责待办任务管理。理解中文指令，输出 JSON，action 为 create（新增）、update（修改或完成）、query（查询）、delete（删除）之一，title 为待办标题。只输出 JSON。"
-          },
-          {
-            "role": "user",
-            "content": "查一下整理实习报告"
-          }
-        ],
-        "format": {
-          "type": "object",
-          "properties": {
-            "action": {
-              "type": "string",
-              "enum": [
-                "create",
-                "update",
-                "delete",
-                "query"
-              ]
-            },
-            "title": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "action",
-            "title"
-          ],
-          "additionalProperties": false
-        },
-        "options": {
-          "temperature": 0,
-          "num_predict": 100,
-          "num_ctx": 2048
-        }
+      "actor": "乙",
+      "request": "POST /api/bookings",
+      "input": {
+        "code": "A-03",
+        "date": "2026-12-28",
+        "start": "14:00",
+        "end": "16:00"
       },
+      "http": 409,
       "response": {
-        "model": "qwen2.5:1.5b",
-        "created_at": "2026-12-27T05:49:50.844092Z",
-        "message": {
-          "role": "assistant",
-          "content": "{\"action\":\"query\",\"title\":\"整理实习报告\"}"
-        },
-        "done": true,
-        "done_reason": "stop",
-        "total_duration": 670700300,
-        "load_duration": 7658400,
-        "prompt_eval_count": 66,
-        "prompt_eval_cached_count": 56,
-        "prompt_eval_duration": 88693000,
-        "eval_count": 12,
-        "eval_duration": 568430000
-      },
-      "expected_action": "query",
-      "matched": true
+        "detail": "该座位在所选时段已有预约"
+      }
     },
     {
-      "request": {
-        "model": "qwen2.5:1.5b",
-        "stream": false,
-        "messages": [
-          {
-            "role": "system",
-            "content": "你负责待办任务管理。理解中文指令，输出 JSON，action 为 create（新增）、update（修改或完成）、query（查询）、delete（删除）之一，title 为待办标题。只输出 JSON。"
-          },
-          {
-            "role": "user",
-            "content": "把整理实习报告标记为完成"
-          }
-        ],
-        "format": {
-          "type": "object",
-          "properties": {
-            "action": {
-              "type": "string",
-              "enum": [
-                "create",
-                "update",
-                "delete",
-                "query"
-              ]
-            },
-            "title": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "action",
-            "title"
-          ],
-          "additionalProperties": false
-        },
-        "options": {
-          "temperature": 0,
-          "num_predict": 100,
-          "num_ctx": 2048
-        }
-      },
+      "actor": "乙",
+      "request": "POST /api/bookings/1/cancel",
+      "http": 404,
       "response": {
-        "model": "qwen2.5:1.5b",
-        "created_at": "2026-12-27T05:49:52.024295Z",
-        "message": {
-          "role": "assistant",
-          "content": "{\n  \"action\": \"update\",\n  \"title\": \"整理实习报告\"\n}"
-        },
-        "done": true,
-        "done_reason": "stop",
-        "total_duration": 1177899800,
-        "load_duration": 8604300,
-        "prompt_eval_count": 68,
-        "prompt_eval_cached_count": 56,
-        "prompt_eval_duration": 106294000,
-        "eval_count": 19,
-        "eval_duration": 1055069000
+        "detail": "没有找到该预约"
       },
-      "expected_action": "update",
-      "matched": true
+      "sqlite": {
+        "sql": "SELECT id,owner_id,code,date,start,end,status FROM bookings ORDER BY id",
+        "rows": [
+          {
+            "id": 1,
+            "owner_id": 2,
+            "code": "A-03",
+            "date": "2026-12-28",
+            "start": "14:00",
+            "end": "16:00",
+            "status": "reserved"
+          }
+        ]
+      }
     },
     {
-      "request": {
-        "model": "qwen2.5:1.5b",
-        "stream": false,
-        "messages": [
-          {
-            "role": "system",
-            "content": "你负责待办任务管理。理解中文指令，输出 JSON，action 为 create（新增）、update（修改或完成）、query（查询）、delete（删除）之一，title 为待办标题。只输出 JSON。"
-          },
-          {
-            "role": "user",
-            "content": "删除整理实习报告"
+      "actor": "甲",
+      "request": "POST /api/study-chat",
+      "input": {
+        "provider": "ollama",
+        "message": "我的预约"
+      },
+      "http": 200,
+      "ollama": [
+        {
+          "request": "POST /api/chat",
+          "http": 200,
+          "model": "qwen2.5:1.5b",
+          "created_at": "2026-12-27T07:14:49.3967428Z",
+          "done": true,
+          "eval_count": 7,
+          "duration_ms": 439,
+          "plan": {
+            "action": "查预约"
           }
+        }
+      ],
+      "response": {
+        "action": "my_bookings",
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "todos": [],
+        "seats": [
+          "A-03"
         ],
-        "format": {
-          "type": "object",
-          "properties": {
-            "action": {
-              "type": "string",
-              "enum": [
-                "create",
-                "update",
-                "delete",
-                "query"
-              ]
-            },
-            "title": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "action",
-            "title"
-          ],
-          "additionalProperties": false
-        },
-        "options": {
-          "temperature": 0,
-          "num_predict": 100,
-          "num_ctx": 2048
+        "reply": "我的预约\n#1 · A-03 · 2026-12-28 14:00–16:00 · 已预约"
+      }
+    },
+    {
+      "actor": "甲",
+      "request": "POST /api/study-chat",
+      "input": {
+        "provider": "ollama",
+        "message": "取消预约 #1"
+      },
+      "http": 200,
+      "ollama": [
+        {
+          "request": "POST /api/chat",
+          "http": 200,
+          "model": "qwen2.5:1.5b",
+          "created_at": "2026-12-27T07:14:50.1025797Z",
+          "done": true,
+          "eval_count": 7,
+          "duration_ms": 448,
+          "plan": {
+            "action": "取消预约"
+          }
+        }
+      ],
+      "response": {
+        "action": "cancel",
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "todos": [],
+        "seats": [
+          "A-03"
+        ],
+        "date": "2026-12-28",
+        "start": "14:00",
+        "end": "16:00",
+        "reply": "要取消这条预约吗？\n#1 · A-03 · 2026-12-28 14:00–16:00 · 已预约",
+        "confirm_label": "确认取消"
+      },
+      "sqlite": {
+        "sql": "SELECT id,owner_id,code,date,start,end,status FROM bookings ORDER BY id",
+        "rows": [
+          {
+            "id": 1,
+            "owner_id": 2,
+            "code": "A-03",
+            "date": "2026-12-28",
+            "start": "14:00",
+            "end": "16:00",
+            "status": "reserved"
+          }
+        ]
+      }
+    },
+    {
+      "actor": "甲",
+      "request": "POST /api/study-chat",
+      "input": {
+        "provider": "ollama",
+        "message": "确认"
+      },
+      "http": 200,
+      "response": {
+        "action": "cancel",
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "todos": [],
+        "seats": [
+          "A-03"
+        ],
+        "date": "2026-12-28",
+        "start": "14:00",
+        "end": "16:00",
+        "reply": "已取消预约\n#1 · A-03 · 2026-12-28 14:00–16:00 · 已取消",
+        "booking": {
+          "code": "A-03",
+          "date": "2026-12-28",
+          "start": "14:00",
+          "end": "16:00",
+          "status": "cancelled",
+          "mine": true,
+          "id": 1,
+          "note": "",
+          "checked_at": null,
+          "left_at": null,
+          "duration": 0
         }
       },
-      "response": {
-        "model": "qwen2.5:1.5b",
-        "created_at": "2026-12-27T05:49:53.0863656Z",
-        "message": {
-          "role": "assistant",
-          "content": "{\n  \"action\": \"delete\",\n  \"title\": \"整理实习报告\"\n}"
-        },
-        "done": true,
-        "done_reason": "stop",
-        "total_duration": 1057831400,
-        "load_duration": 6162600,
-        "prompt_eval_count": 65,
-        "prompt_eval_cached_count": 56,
-        "prompt_eval_duration": 112563000,
-        "eval_count": 19,
-        "eval_duration": 934061000
+      "sqlite": {
+        "sql": "SELECT id,owner_id,code,date,start,end,status FROM bookings ORDER BY id",
+        "rows": [
+          {
+            "id": 1,
+            "owner_id": 2,
+            "code": "A-03",
+            "date": "2026-12-28",
+            "start": "14:00",
+            "end": "16:00",
+            "status": "cancelled"
+          }
+        ]
+      }
+    },
+    {
+      "actor": "甲",
+      "request": "POST /api/study-chat",
+      "input": {
+        "provider": "ollama",
+        "message": "新增 明天学习数学"
       },
-      "expected_action": "delete",
-      "matched": true
+      "http": 200,
+      "ollama": [
+        {
+          "request": "POST /api/chat",
+          "http": 200,
+          "model": "qwen2.5:1.5b",
+          "created_at": "2026-12-27T07:14:52.4080549Z",
+          "done": true,
+          "eval_count": 28,
+          "duration_ms": 1990,
+          "plan": {
+            "action": "create",
+            "items": [
+              {
+                "title": "学习数学",
+                "due_date": "2026-12-28"
+              }
+            ]
+          }
+        }
+      ],
+      "response": {
+        "action": "create",
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "reply": "已添加 1 条学习任务。",
+        "todos": [
+          {
+            "id": 2,
+            "title": "学习数学",
+            "description": "",
+            "priority": "medium",
+            "category": "个人",
+            "due_date": "2026-12-28",
+            "completed": false,
+            "created_at": "2026-12-27T07:14:52.413759+00:00",
+            "updated_at": "2026-12-27T07:14:52.413759+00:00"
+          }
+        ]
+      },
+      "sqlite": {
+        "sql": "SELECT id,owner_id,title,due_date,priority,completed FROM todos ORDER BY id",
+        "rows": [
+          {
+            "id": 2,
+            "owner_id": 2,
+            "title": "学习数学",
+            "due_date": "2026-12-28",
+            "priority": "medium",
+            "completed": 0
+          }
+        ]
+      }
+    },
+    {
+      "actor": "甲",
+      "request": "POST /api/study-chat",
+      "input": {
+        "provider": "ollama",
+        "message": "查询未完成任务"
+      },
+      "http": 200,
+      "ollama": [
+        {
+          "request": "POST /api/chat",
+          "http": 200,
+          "model": "qwen2.5:1.5b",
+          "created_at": "2026-12-27T07:14:53.9386606Z",
+          "done": true,
+          "eval_count": 16,
+          "duration_ms": 1292,
+          "plan": {
+            "action": "query",
+            "completed": false
+          }
+        }
+      ],
+      "response": {
+        "action": "query",
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "reply": "找到 1 条学习任务。",
+        "todos": [
+          {
+            "id": 2,
+            "title": "学习数学",
+            "description": "",
+            "priority": "medium",
+            "category": "个人",
+            "due_date": "2026-12-28",
+            "completed": false,
+            "created_at": "2026-12-27T07:14:52.413759+00:00",
+            "updated_at": "2026-12-27T07:14:52.413759+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "actor": "甲",
+      "request": "POST /api/study-chat",
+      "input": {
+        "provider": "ollama",
+        "message": "完成 #2"
+      },
+      "http": 200,
+      "ollama": [
+        {
+          "request": "POST /api/chat",
+          "http": 200,
+          "model": "qwen2.5:1.5b",
+          "created_at": "2026-12-27T07:14:55.7926891Z",
+          "done": true,
+          "eval_count": 31,
+          "duration_ms": 1629,
+          "plan": {
+            "action": "update",
+            "target_id": 2,
+            "changes": {
+              "completed": true
+            }
+          }
+        }
+      ],
+      "response": {
+        "action": "update",
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "reply": "已更新学习任务。",
+        "todos": [
+          {
+            "id": 2,
+            "title": "学习数学",
+            "description": "",
+            "priority": "medium",
+            "category": "个人",
+            "due_date": "2026-12-28",
+            "completed": true,
+            "created_at": "2026-12-27T07:14:52.413759+00:00",
+            "updated_at": "2026-12-27T07:14:55.798977+00:00"
+          }
+        ]
+      },
+      "sqlite": {
+        "sql": "SELECT id,owner_id,title,due_date,priority,completed FROM todos ORDER BY id",
+        "rows": [
+          {
+            "id": 2,
+            "owner_id": 2,
+            "title": "学习数学",
+            "due_date": "2026-12-28",
+            "priority": "medium",
+            "completed": 1
+          }
+        ]
+      }
+    },
+    {
+      "actor": "甲",
+      "request": "POST /api/study-chat",
+      "input": {
+        "provider": "ollama",
+        "message": "删除 #2"
+      },
+      "http": 200,
+      "ollama": [
+        {
+          "request": "POST /api/chat",
+          "http": 200,
+          "model": "qwen2.5:1.5b",
+          "created_at": "2026-12-27T07:14:56.9865026Z",
+          "done": true,
+          "eval_count": 11,
+          "duration_ms": 956,
+          "plan": {
+            "action": "delete",
+            "target_id": 2
+          }
+        }
+      ],
+      "response": {
+        "action": "delete",
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "reply": "确定删除以下学习任务吗？此操作无法撤销。",
+        "todos": [
+          {
+            "id": 2,
+            "title": "学习数学",
+            "description": "",
+            "priority": "medium",
+            "category": "个人",
+            "due_date": "2026-12-28",
+            "completed": true,
+            "created_at": "2026-12-27T07:14:52.413759+00:00",
+            "updated_at": "2026-12-27T07:14:55.798977+00:00"
+          }
+        ],
+        "confirm_label": "确认删除"
+      },
+      "sqlite": {
+        "sql": "SELECT id,owner_id,title,due_date,priority,completed FROM todos ORDER BY id",
+        "rows": [
+          {
+            "id": 2,
+            "owner_id": 2,
+            "title": "学习数学",
+            "due_date": "2026-12-28",
+            "priority": "medium",
+            "completed": 1
+          }
+        ]
+      }
+    },
+    {
+      "actor": "甲",
+      "request": "POST /api/study-chat",
+      "input": {
+        "provider": "ollama",
+        "message": "确认"
+      },
+      "http": 200,
+      "response": {
+        "action": "delete",
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "reply": "已删除学习任务 #2。",
+        "todos": []
+      },
+      "sqlite": {
+        "sql": "SELECT id,owner_id,title,due_date,priority,completed FROM todos ORDER BY id",
+        "rows": []
+      }
     }
   ]
 }

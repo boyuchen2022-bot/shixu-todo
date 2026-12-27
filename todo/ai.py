@@ -386,6 +386,11 @@ async def _infer(provider, model, intent, message, attachment, structured):
             {"role": "user", "content": json.dumps(user, ensure_ascii=False)},
         ],
     }
+    return await ask_json(provider, model, payload, schema, attachment)
+
+
+async def ask_json(provider, model, payload, schema, attachment=""):
+    """Send a constrained request to either model without exposing secrets."""
     cloud = provider == "cloud"
     try:
         base = httpx.URL(_base(provider))

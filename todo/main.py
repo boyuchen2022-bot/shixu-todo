@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import access, chat, db, files, tasks
+from . import access, chat, db, files, rooms, study_ai, tasks
 from .guard import Guard
 
 load_dotenv(db.ROOT / ".env")
@@ -19,12 +19,15 @@ STATIC = Path(__file__).parent / "static"
 @asynccontextmanager
 async def lifespan(app):
     db.initialize()
+    rooms.initialize()
     yield
 
 
-app = FastAPI(title="拾序 · 待办工作台", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Hi 自习室 · 选座与预约", version="2.0.0", lifespan=lifespan)
 app.add_middleware(Guard)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.include_router(rooms.router)
+app.include_router(study_ai.router)
 app.include_router(tasks.router)
 app.include_router(chat.router)
 app.include_router(access.router)
@@ -46,5 +49,5 @@ def home():
 @app.get("/api/health", tags=["运行状态"], summary="检查服务与数据库状态")
 def health():
     with db.connection() as conn:
-        conn.execute("SELECT 1 FROM todos LIMIT 1")
-    return {"service": "shixu", "status": "ok", "database": "ok"}
+        conn.execute("SELECT 1 FROM seats LIMIT 1")
+    return {"service": "hi-study", "status": "ok", "database": "ok"}
