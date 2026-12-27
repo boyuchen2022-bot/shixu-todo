@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f2efff">
+  <title>拾序 · 待办工作台</title>
+  <link rel="icon" type="image/svg+xml" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <main id="gate" hidden></main>
+  <div id="workspace" hidden>
+    <button id="shade" aria-label="收起导航" hidden></button>
+    <aside id="sidebar" aria-label="导航栏">
+      <div class="brand"><img src="/static/mark.svg" alt="">拾序
+        <button class="icon mobile" id="closeNav" aria-label="收起导航" data-icon="x"></button>
+      </div>
+      <div class="section-label">我的清单</div>
+      <nav id="views"></nav>
+      <section id="calendar" aria-label="按截止日期筛选"></section>
+      <div id="tools">
+        <div class="section-label">工作空间</div>
+        <button id="files" hidden><span data-icon="folder"></span>导入导出</button>
+        <button id="members" hidden><span data-icon="users"></span>角色与权限</button>
+      </div>
+      <div class="account" hidden>
+        <span class="avatar" id="avatar"></span>
+        <div><strong id="username"></strong><small id="role"></small></div>
+        <button class="icon" id="logout" title="退出登录" aria-label="退出登录" data-icon="logout"></button>
+      </div>
+    </aside>
+    <main class="canvas">
+      <header class="topbar">
+        <button class="icon mobile" id="openNav" aria-label="展开导航" data-icon="menu"></button>
+        <div>
+          <h1>待办工作台</h1>
+          <div id="today"></div>
+        </div>
+        <div class="actions">
+          <button id="refresh" class="icon ghost" aria-label="刷新清单" title="刷新清单" data-icon="refresh"></button>
+          <button id="openChat" class="ghost" hidden><span data-icon="sparkle"></span>AI 助手</button>
+          <button id="new" class="primary"><span data-icon="plus"></span>新建待办</button>
+        </div>
+      </header>
+      <section id="metrics" aria-label="统计概览"></section>
+      <div class="panels">
+        <section id="list" class="panel" aria-label="待办列表">
+          <div class="panel-head">
+            <h2 id="listLabel">全部待办</h2><span id="amount"></span>
+            <div class="actions">
+              <button id="filters" class="ghost"><span data-icon="filter"></span>筛选</button>
+              <button id="sort" class="ghost"><span data-icon="sort"></span>排序</button>
+            </div>
+          </div>
+          <label class="search">
+            <span data-icon="search"></span>
+            <input type="search" id="search" placeholder="搜索标题、分类、描述或 #编号" maxlength="120" aria-label="搜索待办">
+            <kbd>/</kbd>
+          </label>
+          <div id="chips" hidden></div>
+          <div class="table-header">
+            <span>待办事项</span><span>优先级</span><span>截止日期</span><span>操作</span>
+          </div>
+          <div id="rows"></div>
+          <footer id="paging"></footer>
+        </section>
+        <aside id="chat" class="panel" aria-label="AI 助手" hidden></aside>
+      </div>
+    </main>
+  </div>
+  <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
+

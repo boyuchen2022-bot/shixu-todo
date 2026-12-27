@@ -1,0 +1,73 @@
+{
+  "tool": "sqlite3 -readonly -json",
+  "sql": "SELECT id, title, completed, category, priority FROM todos WHERE title LIKE \"%周报%\"",
+  "steps": [
+    {
+      "stage": "insert",
+      "request": "POST /api/todos",
+      "http": 201,
+      "response": {
+        "id": 7,
+        "title": "撰写实习周报",
+        "description": "",
+        "priority": "high",
+        "category": "实习",
+        "due_date": null,
+        "completed": false,
+        "created_at": "2026-12-27T05:53:28.734767+00:00",
+        "updated_at": "2026-12-27T05:53:28.734767+00:00"
+      },
+      "sqlite": [
+        {
+          "id": 7,
+          "title": "撰写实习周报",
+          "completed": 0,
+          "category": "实习",
+          "priority": "high"
+        }
+      ]
+    },
+    {
+      "stage": "update",
+      "request": "PATCH /api/todos/7",
+      "http": 200,
+      "response": {
+        "id": 7,
+        "title": "撰写实习周报",
+        "description": "",
+        "priority": "high",
+        "category": "实习",
+        "due_date": null,
+        "completed": true,
+        "created_at": "2026-12-27T05:53:28.734767+00:00",
+        "updated_at": "2026-12-27T05:53:28.962331+00:00"
+      },
+      "sqlite": [
+        {
+          "id": 7,
+          "title": "撰写实习周报",
+          "completed": 1,
+          "category": "实习",
+          "priority": "high"
+        }
+      ]
+    },
+    {
+      "stage": "delete",
+      "request": "DELETE /api/todos/7",
+      "http": 200,
+      "response": {
+        "id": 7,
+        "title": "撰写实习周报",
+        "description": "",
+        "priority": "high",
+        "category": "实习",
+        "due_date": null,
+        "completed": true,
+        "created_at": "2026-12-27T05:53:28.734767+00:00",
+        "updated_at": "2026-12-27T05:53:28.962331+00:00"
+      },
+      "sqlite": []
+    }
+  ]
+}

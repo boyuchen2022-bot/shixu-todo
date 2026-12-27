@@ -1,20 +1,45 @@
 """ASGI entry point. Run with python -m uvicorn todo.main:app."""
+
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
-from fastapi.responses import RedirectResponse
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
-ROOT = Path(__file__).resolve().parent.parent
-load_dotenv(ROOT / ".env")
-app = FastAPI(title="拾序 · 待办工作台", version="0.1.0")
+from . import db, tasks
+
+load_dotenv(db.ROOT / ".env")
+STATIC = Path(__file__).parent / "static"
+
+
+@asynccontextmanager
+async def lifespan(app):
+    db.initialize()
+    yield
+
+
+app = FastAPI(title="拾序 · 待办工作台", version="0.2.0", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.include_router(tasks.router)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(request: Request, error: RequestValidationError):
+    # Do not echo submitted secrets or uploaded data.
+    key = str(error.errors()[0]["loc"][-1])
+    return JSONResponse({"detail": f"请检查输入的格式与长度（{key}）"}, 422)
 
 
 @app.get("/", include_in_schema=False)
 def home():
-    return RedirectResponse("/docs")
+    return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
 
 
-@app.get("/api/health", tags=["运行状态"], summary="检查服务状态")
+@app.get("/api/health", tags=["运行状态"], summary="检查服务与数据库状态")
 def health():
-    return {"service": "shixu", "status": "ok"}
+    with db.connection() as conn:
+        conn.execute("SELECT 1 FROM todos LIMIT 1")
+    return {"service": "shixu", "status": "ok", "database": "ok"}
