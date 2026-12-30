@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hi 自习室 · 选座预约与学习计划</title>
+<meta name="description" content="两层共 48 个座位：访客可看座位图并按日期时段查空位，登录后可预约、改签、签到、续时和离座，也能让自习助手安排学习计划、从资料中提取任务。">
+<style>
+:root{--ink:#0f172a;--muted:#5b6474;--bg:#f4f6fb;--card:#ffffff;--line:#e3e8f0;--a:#4338ca;--b:#7c3aed;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+a{color:var(--a)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+.hero{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;padding:64px 0 56px}
+.hero .eyebrow{display:inline-block;font-size:.82rem;letter-spacing:.06em;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:999px;margin:0 0 18px}
+.hero h1{margin:0 0 12px;font-size:clamp(1.9rem,4.6vw,2.9rem);line-height:1.25}
+.hero p.lead{margin:0 0 26px;max-width:780px;font-size:1.06rem;opacity:.94}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:10px 20px;border-radius:10px;font-weight:600;text-decoration:none;transition:transform .12s ease,box-shadow .12s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(15,23,42,.25)}
+.btn.primary{background:#fff;color:var(--a)}
+.btn.ghost{border:1.5px solid rgba(255,255,255,.75);color:#fff}
+main{padding:34px 0 10px}
+section{margin:0 0 44px}
+h2{font-size:1.35rem;margin:0 0 16px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:5px;height:1.1em;border-radius:3px;background:linear-gradient(var(--a),var(--b))}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 3px 12px rgba(15,23,42,.05)}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:10px 14px;font-size:.9rem;color:var(--muted);border-top:1px solid var(--line)}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.card h3{margin:0 0 6px;font-size:1.02rem}
+.card p{margin:0;font-size:.92rem;color:var(--muted)}
+pre{background:#0f172a;color:#e2e8f0;padding:18px 20px;border-radius:12px;overflow-x:auto;font-size:.92rem;line-height:1.6}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+.note{font-size:.9rem;color:var(--muted);margin-top:10px}
+.links ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.links li a{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;text-decoration:none;font-weight:600;color:var(--ink)}
+.links li a::after{content:"→";color:var(--a)}
+.links li a:hover{border-color:var(--a)}
+footer{border-top:1px solid var(--line);padding:22px 0 34px;font-size:.85rem;color:var(--muted)}
+@media (max-width:700px){.gallery{grid-template-columns:1fr}.hero{padding:46px 0 40px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">FastAPI · Python 3.11 · SQLite · Ollama / 规则助手</p>
+    <h1>Hi 自习室 · 选座预约与学习计划</h1>
+    <p class="lead">两层共 48 个座位：访客可看座位图并按日期时段查空位，登录后可预约、改签、签到、续时和离座，也能让自习助手安排学习计划、从资料中提取任务。</p>
+    <div class="actions">
+      <a class="btn primary" href="https://gitcode.com/tmmmmmmm/shixu-todo">源码</a>
+      <a class="btn ghost" href="https://github.com/boyuchen2022-bot/shixu-todo">GitHub 仓库</a>
+      
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section>
+    <h2>界面截图</h2>
+    <div class="gallery">
+      <figure><img src="assets/shot-01.jpg" alt="两层 48 席选座图" loading="lazy"><figcaption>两层 48 席选座图</figcaption></figure>
+      <figure><img src="assets/shot-02.jpg" alt="预约时段与确认" loading="lazy"><figcaption>预约时段与确认</figcaption></figure>
+      <figure><img src="assets/shot-03.jpg" alt="自习助手对话" loading="lazy"><figcaption>自习助手对话</figcaption></figure>
+      <figure><img src="assets/shot-04.jpg" alt="学习计划" loading="lazy"><figcaption>学习计划</figcaption></figure>
+    </div>
+  </section>
+  <section>
+    <h2>功能一览</h2>
+    <div class="features">
+      <div class="card"><h3>选座预约</h3><p>两层 48 席：A / B 对应一楼和二楼，01–08 临窗区、09–16 开放区、17–20 静音区、21–24 专注区；按日期与时段查空位并提交预约。</p></div>
+      <div class="card"><h3>改签 / 签到 / 续时 / 离座</h3><p>按北京时间 08:00–23:00 开放，最早可提前 15 分钟签到；预约记录在个人页面核对。</p></div>
+      <div class="card"><h3>自习助手</h3><p>自然语言查空位、预约、新增与完成学习计划；自动在云端、Ollama 本地模型（qwen2.5:1.5b）和中文规则之间降级。</p></div>
+      <div class="card"><h3>学习计划与资料导入</h3><p>支持 CSV / JSON 导入学习计划，向助手上传学习任务样例 TXT 提取待办，预览确认后入库。</p></div>
+      <div class="card"><h3>多角色权限</h3><p>student 会员 / reader 只读 / mentor 管理员，验证写入被拒、全部预约查看与角色管理。</p></div>
+      <div class="card"><h3>验收材料</h3><p>docs/ 下含验收报告 PDF、功能演示截图、接口与数据库实测文档。</p></div>
+    </div>
+  </section>
+  <section>
+    <h2>快速开始</h2>
+    <pre><code>python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m todo.seed
+.\.venv\Scripts\python.exe tools/demo.py --open</code></pre>
+    <p class="note">启动后打开 http://127.0.0.1:8136/ ，接口文档在 /docs 。首次 seed 生成的测试账号随机密码保存在 data/accounts.txt；需要临时公网访问时把最后一行换成 tools/demo.py --public --open。</p>
+  </section>
+  <section class="links">
+    <h2>更多资料</h2>
+    <ul>
+      <li><a href="https://github.com/boyuchen2022-bot/shixu-todo/blob/main/README.md">README 完整说明</a></li>
+      <li><a href="https://github.com/boyuchen2022-bot/shixu-todo/tree/main/deploy">公网部署说明 deploy/</a></li>
+      <li><a href="https://github.com/boyuchen2022-bot/shixu-todo/blob/main/docs/%E6%8E%A5%E5%8F%A3%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%BA%93.md">接口与数据库实测</a></li>
+      <li><a href="https://github.com/boyuchen2022-bot/shixu-todo/tree/main/tests">自动化测试 tests/</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    本项目为 FastAPI + SQLite 应用，本页是 GitHub Pages 项目主页（静态展示与运行说明）；完整交互需在本地按「快速开始」启动后端。源码托管于 <a href="https://github.com/boyuchen2022-bot/shixu-todo">github.com/boyuchen2022-bot/shixu-todo</a>，原始仓库：<a href="https://gitcode.com/tmmmmmmm/shixu-todo">https://gitcode.com/tmmmmmmm/shixu-todo</a>。
+  </div>
+</footer>
+</body>
+</html>
